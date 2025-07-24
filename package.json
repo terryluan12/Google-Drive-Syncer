@@ -1,0 +1,29 @@
+{
+  "name": "gdrive-desktop-sync",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "build": "npx tsc",
+    "serve": "npx serve public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OMCI-Source-Code/gdrive-desktop-sync.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/OMCI-Source-Code/gdrive-desktop-sync/issues"
+  },
+  "homepage": "https://github.com/OMCI-Source-Code/gdrive-desktop-sync#readme",
+  "description": "",
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "@googleworkspace/drive-picker-element": "^0.6.1",
+    "google-auth-library": "^10.1.0",
+    "googleapis": "^154.0.0"
+  }
+}

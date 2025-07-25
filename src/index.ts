@@ -10,6 +10,7 @@ import {
   updateProgress,
   getRelativePath,
   updateCheckButtonState,
+  getDescendants
 } from "./utility.js";
 
 import { displayComparisonResults, displayFileList } from "./display.js";
@@ -37,8 +38,10 @@ let localFileStructure = new Map();
 let googleFolders: any[] = [];
 let comparisonData: any = null;
 
+
 // Handle local folder selection
 folderInput.addEventListener("change", () => {
+
   if (!folderInput.files || folderInput.files.length === 0) {
     localStatus.style.display = "none";
     localFiles.style.display = "none";
@@ -72,7 +75,26 @@ folderInput.addEventListener("change", () => {
 drivePicker.addEventListener("picker:picked", (event) => {
   try {
     const customEvent = event;
+    const descendants = [];
     googleFolders = customEvent.detail.docs || [];
+
+    googleFolders.forEach(async folder => {
+      if (folder.mimeType === 'application/vnd.google-apps.folder') {
+        console.log("FOLDER ID: ", folder.id);
+
+        descendants.push(folder.id);
+        const subfolders = await getDescendants(folder.id);
+
+        if (subfolders) {
+          subfolders.forEach(subFolder => {
+            console.log("Subfolder:", subFolder.name, subFolder.id);
+            descendants.push(subFolder.id);
+          });
+        }
+      }
+    });
+    console.log()
+
     // TODO: Make sure that Google Folders contains all descendents
 
     if (googleFolders.length === 0) {
@@ -97,6 +119,7 @@ drivePicker.addEventListener("picker:picked", (event) => {
     );
   }
 });
+
 
 // Compare files
 checkButton.addEventListener("click", async (e) => {
@@ -155,6 +178,22 @@ checkButton.addEventListener("click", async (e) => {
     setTimeout(() => {
       progressBar.style.display = "none";
     }, 1000);
+  }
+});
+
+drivePicker.addEventListener("picker:authenticated", console.log);
+
+driveInput.addEventListener("click", () => {
+  drivePicker.visible = true;
+  console.log("Maybe?");
+
+
+  if (drivePicker) {
+    console.log("WOORKING");
+
+  }
+  else {
+    console.error("Couldn't retrieve drive picker");
   }
 });
 

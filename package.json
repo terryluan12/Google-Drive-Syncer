@@ -19,10 +19,13 @@
   "homepage": "https://github.com/OMCI-Source-Code/gdrive-desktop-sync#readme",
   "description": "",
   "devDependencies": {
+    "@types/gapi": "^0.0.47",
+    "@types/gapi.auth2": "^0.0.61",
     "typescript": "^5.8.3"
   },
   "dependencies": {
     "@googleworkspace/drive-picker-element": "^0.6.1",
+    "@types/gapi.client.drive": "^3.0.15",
     "google-auth-library": "^10.1.0",
     "googleapis": "^154.0.0"
   }

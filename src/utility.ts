@@ -1,3 +1,4 @@
+import { GoogleApis } from "googleapis";
 export function formatFileSize(bytes: number) {
   if (bytes === 0) return "0 B";
   const k = 1024;
@@ -30,10 +31,21 @@ export function getRelativePath(fullPath: string) {
 
 export function updateCheckButtonState(
   checkButton: HTMLButtonElement,
-  localFileStructure,
-  googleFolders
+  localFileStructure: any,
+  googleFolders: any
 ) {
   const hasLocalFiles = localFileStructure.size > 0;
   const hasDriveFiles = googleFolders.length > 0;
   checkButton.disabled = !(hasLocalFiles && hasDriveFiles);
 }
+
+
+export async function getDescendants(parentFolderId: string) {
+  await gapi.client.load('drive', 'v2');
+  const response = await gapi.client.drive.files.list({
+    q: `'${parentFolderId}' in parents and mimeType = 'application/vnd.google-apps.folder'`,
+    fields: 'files(id, name, mimeType)',
+  });
+  return response.result.files;
+}
+

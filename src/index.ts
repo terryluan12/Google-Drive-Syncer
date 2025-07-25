@@ -11,7 +11,6 @@ import {
   getRelativePath,
   updateCheckButtonState,
   getDescendants,
-  loadClient
 } from "./utility.js";
 
 import { displayComparisonResults, displayFileList } from "./display.js";
@@ -91,7 +90,8 @@ drivePicker.addEventListener("picker:picked", async (event) => {
     const descendants = [];
     googleFolders = customEvent.detail.docs || [];
 
-    await loadClient(userToken);
+
+
 
     googleFolders.forEach(async folder => {
       if (folder.mimeType === 'application/vnd.google-apps.folder') {
@@ -99,12 +99,13 @@ drivePicker.addEventListener("picker:picked", async (event) => {
 
         descendants.push(folder.id);
 
-        const subfolders = await getDescendants(folder.id);
+        const subfolders = await getDescendants(userToken, folder.id);
         console.log("Subfolder:", subfolders);
         if (subfolders) {
           subfolders.forEach(subFolder => {
             console.log("Subfolder:", subFolder.name, subFolder.id);
             descendants.push(subFolder.id);
+            getDescendants(userToken, folder.id)
           });
         }
       }

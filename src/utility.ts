@@ -1,4 +1,3 @@
-import { GoogleApis } from "googleapis";
 export function formatFileSize(bytes: number) {
   if (bytes === 0) return "0 B";
   const k = 1024;
@@ -40,38 +39,38 @@ export function updateCheckButtonState(
 }
 
 
-export async function getDescendants(parentFolderId: string) {
-  if (gapi.client) {
-    console.log("LOADEDDDDD");
-  }
-  const response = await gapi.client.drive.files.list({
-    q: `'${parentFolderId}' in parents and mimeType = 'application/vnd.google-apps.folder'`,
-    fields: 'files(id, name, mimeType)',
-  });
-  console.log("DAAAA:", response.result.files)
-  return response.result.files;
-}
+// export async function getDescendants(parentFolderId: string) {
+//   if (gapi.client) {
+//     console.log("LOADEDDDDD");
+//   }
+//   const response = await gapi.client.drive.files.list({
+//     q: `'${parentFolderId}' in parents and mimeType = 'application/vnd.google-apps.folder'`,
+//     fields: 'files(id, name, mimeType)',
+//   });
+//   console.log("DAAAA:", response.result.files)
+//   return response.result.files;
+// }
 
-
-export async function loadClient(token: string) {
-  return new Promise((resolve, reject) => { // For testing to see if api client loads
-    gapi.load("client", async () => {
-      try {
-        await gapi.client.init({
-          apiKey: 'API_KEY',
-          clientId: 'CLIENT_ID',
-          discoveryDocs: ["https://www.googleapis.com/discovery/v1/apis/drive/v3/rest"],
-          scope: "https://www.googleapis.com/auth/drive.metadata.readonly"
-        });
-        gapi.client.setToken({ access_token: token });
-        console.log("Using token:", gapi.client.getToken());
-        console.log("IT WOOORKED")
-        resolve(true);
-      } catch (error) {
-        console.log("NOPE IT DIDN'T WORK")
-        reject(error);
-      }
+export async function getDescendants(token: string, parentFolderId: string) {
+  if (!gapi.client.drive) {
+    await new Promise((resolve) => {
+      gapi.load("client", resolve);
     });
-  });
-}
 
+    await gapi.client.init({
+      discoveryDocs: ["https://www.googleapis.com/discovery/v1/apis/drive/v3/rest"],
+    });
+    console.log("GAPI loaded and Drive ready");
+  }
+  gapi.client.setToken({ access_token: token });
+  const res = await gapi.client.drive.files.list({
+    pageSize: 10,
+    fields: "files(id, name, mimeType, parents, driveId)",
+    corpora: "drive",
+    driveId: "DRIVE_ID",
+    includeItemsFromAllDrives: true,
+    supportsAllDrives: true,
+  });
+  console.log("Drive files:", res.result.files);
+  return res.result.files;
+}

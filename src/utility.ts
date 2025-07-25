@@ -41,11 +41,37 @@ export function updateCheckButtonState(
 
 
 export async function getDescendants(parentFolderId: string) {
-  await gapi.client.load('drive', 'v2');
+  if (gapi.client) {
+    console.log("LOADEDDDDD");
+  }
   const response = await gapi.client.drive.files.list({
     q: `'${parentFolderId}' in parents and mimeType = 'application/vnd.google-apps.folder'`,
     fields: 'files(id, name, mimeType)',
   });
+  console.log("DAAAA:", response.result.files)
   return response.result.files;
+}
+
+
+export async function loadClient(token: string) {
+  return new Promise((resolve, reject) => { // For testing to see if api client loads
+    gapi.load("client", async () => {
+      try {
+        await gapi.client.init({
+          apiKey: 'API_KEY',
+          clientId: 'CLIENT_ID',
+          discoveryDocs: ["https://www.googleapis.com/discovery/v1/apis/drive/v3/rest"],
+          scope: "https://www.googleapis.com/auth/drive.metadata.readonly"
+        });
+        gapi.client.setToken({ access_token: token });
+        console.log("Using token:", gapi.client.getToken());
+        console.log("IT WOOORKED")
+        resolve(true);
+      } catch (error) {
+        console.log("NOPE IT DIDN'T WORK")
+        reject(error);
+      }
+    });
+  });
 }
 

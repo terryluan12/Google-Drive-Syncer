@@ -37,10 +37,9 @@
         Google Drive Selection
       </h3>
       <button id="driveInput">Select Google Drive Folder</button>
-      <drive-picker client-id="484235808891-k82rehob7m7m16dl2tit8j7989c992c6.apps.googleusercontent.com"
-        app-id="484235808891" id="gdrivePicker" style="display: none">
-        <drive-picker-docs-view enable-drives="true" starred="true" include-folders="true"
-          select-folder-enabled="true"></drive-picker-docs-view>
+      <drive-picker client-id="CLIENT_ID" app-id="APP_ID" id="gdrivePicker" style="display: none">
+        <drive-picker-docs-view enable-drives="true" starred="true" include-folders="true" select-folder-enabled="true"
+          includeItemsFromAllDrives="true"></drive-picker-docs-view>
       </drive-picker>
       <div id="driveStatus" class="status" style="display: none"></div>
       <div id="driveFiles" class="file-list" style="display: none"></div>

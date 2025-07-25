@@ -10,7 +10,8 @@ import {
   updateProgress,
   getRelativePath,
   updateCheckButtonState,
-  getDescendants
+  getDescendants,
+  loadClient
 } from "./utility.js";
 
 import { displayComparisonResults, displayFileList } from "./display.js";
@@ -72,19 +73,34 @@ folderInput.addEventListener("change", () => {
   updateCheckButtonState(checkButton, localFileStructure, googleFolders);
 });
 
-drivePicker.addEventListener("picker:picked", (event) => {
+let userToken: string = "";
+drivePicker.addEventListener("picker:authenticated", (event) => {
+  console.log("Authenticated event:", event);
+
+  // If token is included in the event detail
+  if (event.detail && event.detail.token) {
+    userToken = event.detail.token;
+    console.log("Access token:", userToken);
+  }
+})
+
+
+drivePicker.addEventListener("picker:picked", async (event) => {
   try {
     const customEvent = event;
     const descendants = [];
     googleFolders = customEvent.detail.docs || [];
+
+    await loadClient(userToken);
 
     googleFolders.forEach(async folder => {
       if (folder.mimeType === 'application/vnd.google-apps.folder') {
         console.log("FOLDER ID: ", folder.id);
 
         descendants.push(folder.id);
-        const subfolders = await getDescendants(folder.id);
 
+        const subfolders = await getDescendants(folder.id);
+        console.log("Subfolder:", subfolders);
         if (subfolders) {
           subfolders.forEach(subFolder => {
             console.log("Subfolder:", subFolder.name, subFolder.id);
@@ -181,7 +197,7 @@ checkButton.addEventListener("click", async (e) => {
   }
 });
 
-drivePicker.addEventListener("picker:authenticated", console.log);
+
 
 driveInput.addEventListener("click", () => {
   drivePicker.visible = true;

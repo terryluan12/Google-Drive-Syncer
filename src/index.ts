@@ -11,6 +11,7 @@ import {
   getRelativePath,
   updateCheckButtonState,
   getDescendants,
+  getSharedId,
 } from "./utility.js";
 
 import { displayComparisonResults, displayFileList } from "./display.js";
@@ -19,7 +20,7 @@ import { displayComparisonResults, displayFileList } from "./display.js";
 const folderInput = document.getElementById("folderInput") as HTMLInputElement;
 const driveInput = document.getElementById("driveInput") as HTMLInputElement;
 const drivePicker = document.getElementById(
-  "gdrivePicker"
+  "gdrivePicker",
 ) as DrivePickerElement;
 const checkButton = document.getElementById("check") as HTMLButtonElement;
 const syncButton = document.getElementById("syncButton") as HTMLButtonElement;
@@ -28,7 +29,7 @@ const driveStatus = document.getElementById("driveStatus") as HTMLDivElement;
 const localFiles = document.getElementById("localFiles") as HTMLDivElement;
 const driveFiles = document.getElementById("driveFiles") as HTMLDivElement;
 const comparisonResults = document.getElementById(
-  "comparisonResults"
+  "comparisonResults",
 ) as HTMLDivElement;
 const progressBar = document.getElementById("progressBar") as HTMLDivElement;
 const progressFill = document.getElementById("progressFill") as HTMLDivElement;
@@ -38,10 +39,8 @@ let localFileStructure = new Map();
 let googleFolders: any[] = [];
 let comparisonData: any = null;
 
-
 // Handle local folder selection
 folderInput.addEventListener("change", () => {
-
   if (!folderInput.files || folderInput.files.length === 0) {
     localStatus.style.display = "none";
     localFiles.style.display = "none";
@@ -66,7 +65,7 @@ folderInput.addEventListener("change", () => {
   showStatus(
     localStatus,
     `Selected ${folderInput.files.length} files from local folder`,
-    "success"
+    "success",
   );
   displayFileList(localFiles, folderInput.files, true);
   updateCheckButtonState(checkButton, localFileStructure, googleFolders);
@@ -81,62 +80,59 @@ drivePicker.addEventListener("picker:authenticated", (event) => {
     userToken = event.detail.token;
     console.log("Access token:", userToken);
   }
-})
-
-
-drivePicker.addEventListener("picker:picked", async (event) => {
-  try {
-    const customEvent = event;
-    const descendants = [];
-    googleFolders = customEvent.detail.docs || [];
-
-
-
-
-    googleFolders.forEach(async folder => {
-      if (folder.mimeType === 'application/vnd.google-apps.folder') {
-        console.log("FOLDER ID: ", folder.id);
-
-        descendants.push(folder.id);
-
-        const subfolders = await getDescendants(userToken, folder.id);
-        console.log("Subfolder:", subfolders);
-        if (subfolders) {
-          subfolders.forEach(subFolder => {
-            console.log("Subfolder:", subFolder.name, subFolder.id);
-            descendants.push(subFolder.id);
-            getDescendants(userToken, folder.id)
-          });
-        }
-      }
-    });
-    console.log()
-
-    // TODO: Make sure that Google Folders contains all descendents
-
-    if (googleFolders.length === 0) {
-      showStatus(driveStatus, "No files selected from Google Drive", "error");
-      driveFiles.style.display = "none";
-      updateCheckButtonState(checkButton, localFileStructure, googleFolders);
-      return;
-    }
-
-    showStatus(
-      driveStatus,
-      `Selected ${googleFolders.length} items from Google Drive`,
-      "success"
-    );
-    displayFileList(driveFiles, googleFolders, false);
-    updateCheckButtonState(checkButton, localFileStructure, googleFolders);
-  } catch (error: any) {
-    showStatus(
-      driveStatus,
-      `Error processing Google Drive selection: ${error.message}`,
-      "error"
-    );
-  }
 });
 
+drivePicker.addEventListener(
+  "picker:picked",
+  async (event: PickerPickedEvent) => {
+    try {
+      const folder_id = event.detail.docs[0].id;
+      const sharedId = getSharedId(folder_id);
+      const customEvent = event;
+      const descendants = [];
+      googleFolders = customEvent.detail.docs || [];
+
+      googleFolders.forEach(async (folder) => {
+        if (folder.mimeType === "application/vnd.google-apps.folder") {
+          descendants.push(folder.id);
+
+          const subfolders = await getDescendants(userToken, folder.id);
+          console.log("Subfolder:", subfolders);
+          if (subfolders) {
+            subfolders.forEach((subFolder) => {
+              console.log("Subfolder:", subFolder.name, subFolder.id);
+              descendants.push(subFolder.id);
+              getDescendants(userToken, folder.id);
+            });
+          }
+        }
+      });
+
+      // TODO: Make sure that Google Folders contains all descendents
+
+      if (googleFolders.length === 0) {
+        showStatus(driveStatus, "No files selected from Google Drive", "error");
+        driveFiles.style.display = "none";
+        updateCheckButtonState(checkButton, localFileStructure, googleFolders);
+        return;
+      }
+
+      showStatus(
+        driveStatus,
+        `Selected ${googleFolders.length} items from Google Drive`,
+        "success",
+      );
+      displayFileList(driveFiles, googleFolders, false);
+      updateCheckButtonState(checkButton, localFileStructure, googleFolders);
+    } catch (error: any) {
+      showStatus(
+        driveStatus,
+        `Error processing Google Drive selection: ${error.message}`,
+        "error",
+      );
+    }
+  },
+);
 
 // Compare files
 checkButton.addEventListener("click", async (e) => {
@@ -146,7 +142,7 @@ checkButton.addEventListener("click", async (e) => {
     showStatus(
       comparisonResults,
       "Please select both local folder and Google Drive items first",
-      "error"
+      "error",
     );
     return;
   }
@@ -167,7 +163,7 @@ checkButton.addEventListener("click", async (e) => {
 
     const onlyDrive = driveFileNames.filter((driveFile) => {
       return !localFiles.some(
-        (localFile) => localFile.split("/").pop() === driveFile
+        (localFile) => localFile.split("/").pop() === driveFile,
       );
     });
 
@@ -188,7 +184,7 @@ checkButton.addEventListener("click", async (e) => {
     showStatus(
       comparisonResults,
       `Comparison failed: ${error.message}`,
-      "error"
+      "error",
     );
   } finally {
     checkButton.disabled = false;
@@ -198,18 +194,12 @@ checkButton.addEventListener("click", async (e) => {
   }
 });
 
-
-
 driveInput.addEventListener("click", () => {
   drivePicker.visible = true;
-  console.log("Maybe?");
-
 
   if (drivePicker) {
     console.log("WOORKING");
-
-  }
-  else {
+  } else {
     console.error("Couldn't retrieve drive picker");
   }
 });
@@ -224,7 +214,7 @@ syncButton.addEventListener("click", async (e) => {
   }
 
   const confirmSync = confirm(
-    `This will sync:\n- ${comparisonData.onlyLocal.length} files to Google Drive\n- ${comparisonData.onlyDrive.length} files from Google Drive\n\nProceed?`
+    `This will sync:\n- ${comparisonData.onlyLocal.length} files to Google Drive\n- ${comparisonData.onlyDrive.length} files from Google Drive\n\nProceed?`,
   );
 
   if (!confirmSync) return;

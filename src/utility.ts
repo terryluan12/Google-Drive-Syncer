@@ -9,7 +9,7 @@ export function formatFileSize(bytes: number) {
 export function showStatus(
   statusDiv: HTMLDivElement,
   message: string,
-  type = "info"
+  type = "info",
 ) {
   statusDiv.style.display = "block";
   statusDiv.className = `status ${type}`;
@@ -18,7 +18,7 @@ export function showStatus(
 
 export function updateProgress(
   progressFillDiv: HTMLDivElement,
-  percentage: number
+  percentage: number,
 ) {
   progressFillDiv.style.width = `${percentage}%`;
 }
@@ -31,46 +31,52 @@ export function getRelativePath(fullPath: string) {
 export function updateCheckButtonState(
   checkButton: HTMLButtonElement,
   localFileStructure: any,
-  googleFolders: any
+  googleFolders: any,
 ) {
   const hasLocalFiles = localFileStructure.size > 0;
   const hasDriveFiles = googleFolders.length > 0;
   checkButton.disabled = !(hasLocalFiles && hasDriveFiles);
 }
 
-
-// export async function getDescendants(parentFolderId: string) {
-//   if (gapi.client) {
-//     console.log("LOADEDDDDD");
-//   }
-//   const response = await gapi.client.drive.files.list({
-//     q: `'${parentFolderId}' in parents and mimeType = 'application/vnd.google-apps.folder'`,
-//     fields: 'files(id, name, mimeType)',
-//   });
-//   console.log("DAAAA:", response.result.files)
-//   return response.result.files;
-// }
-
-export async function getDescendants(token: string, parentFolderId: string) {
-  if (!gapi.client.drive) {
+async function initGAPI() {
+  if (!gapi.client?.drive) {
     await new Promise((resolve) => {
       gapi.load("client", resolve);
     });
 
     await gapi.client.init({
-      discoveryDocs: ["https://www.googleapis.com/discovery/v1/apis/drive/v3/rest"],
+      discoveryDocs: [
+        "https://www.googleapis.com/discovery/v1/apis/drive/v3/rest",
+      ],
     });
     console.log("GAPI loaded and Drive ready");
   }
+}
+
+export async function getDescendants(token: string, parentFolderId: string) {
+  console.log(`parentFolderId is ${parentFolderId}`);
   gapi.client.setToken({ access_token: token });
   const res = await gapi.client.drive.files.list({
-    pageSize: 10,
     fields: "files(id, name, mimeType, parents, driveId)",
     corpora: "drive",
-    driveId: "DRIVE_ID",
+    parentFolderId: parent,
     includeItemsFromAllDrives: true,
     supportsAllDrives: true,
   });
   console.log("Drive files:", res.result.files);
   return res.result.files;
 }
+
+export function getSharedId(folder_id: string) {
+  gapi.client.drive.files
+    .get({
+      fileId: folder_id,
+      supportsAllDrives: true,
+      fields: "id,name,driveId",
+    })
+    .then((response) => {
+      return response.result.driveId;
+    });
+}
+
+initGAPI();

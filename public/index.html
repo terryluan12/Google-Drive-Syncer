@@ -1,71 +1,88 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enhanced Syncer</title>
+    <script src="https://unpkg.com/@googleworkspace/drive-picker-element@0/dist/index.iife.min.js"></script>
+    <script src="https://apis.google.com/js/api.js"></script>
+    <script></script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Enhanced Syncer</title>
-  <script src="https://unpkg.com/@googleworkspace/drive-picker-element@0/dist/index.iife.min.js"></script>
-  <script src="https://apis.google.com/js/api.js"></script>
-  <script></script>
-  <link rel="stylesheet" href="styles.css" />
-</head>
+  <body>
+    <div class="container">
+      <h1>🔄 Enhanced Drive Syncer</h1>
 
-<body>
-  <div class="container">
-    <h1>🔄 Enhanced Drive Syncer</h1>
-
-    <div class="section">
-      <h3>
-        <svg class="icon" viewBox="0 0 24 24">
-          <path
-            d="M20 6h-2l-2-2H8L6 6H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-5 3c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm4 8H5v-2.03c0-.05.01-.09.03-.14.06-.27.14-.53.25-.76.23-.48.31-.98.31-1.09 0 0 .79-2.42 2.42-2.42s2.42 2.42 2.42 2.42h.56s.79-2.42 2.42-2.42S16.5 14.5 16.5 14.5c.17-.17.35-.42.93-.42s.93.42.93.42L19 17z" />
-        </svg>
-        Local Folder Selection
-      </h3>
-      <input type="file" id="folderInput" webkitdirectory directory multiple />
-      <div id="localStatus" class="status" style="display: none"></div>
-      <div id="localFiles" class="file-list" style="display: none"></div>
-    </div>
-
-    <div class="section">
-      <h3>
-        <svg class="icon" viewBox="0 0 24 24">
-          <path
-            d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" />
-        </svg>
-        Google Drive Selection
-      </h3>
-      <button id="driveInput">Select Google Drive Folder</button>
-      <drive-picker client-id="CLIENT_ID" app-id="APP_ID" id="gdrivePicker" style="display: none">
-        <drive-picker-docs-view enable-drives="true" starred="true" include-folders="true"
-          select-folder-enabled="true"></drive-picker-docs-view>
-      </drive-picker>
-      <div id="driveStatus" class="status" style="display: none"></div>
-      <div id="driveFiles" class="file-list" style="display: none"></div>
-    </div>
-
-    <div class="section">
-      <h3>
-        <svg class="icon" viewBox="0 0 24 24">
-          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-        </svg>
-        Comparison & Sync
-      </h3>
-      <button id="check" disabled>Compare Files</button>
-      <button id="syncButton" disabled style="display: none">
-        Start Sync
-      </button>
-      <div class="progress-bar" id="progressBar" style="display: none">
-        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      <div class="section">
+        <h3>
+          <svg class="icon" viewBox="0 0 24 24">
+            <path
+              d="M20 6h-2l-2-2H8L6 6H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-5 3c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm4 8H5v-2.03c0-.05.01-.09.03-.14.06-.27.14-.53.25-.76.23-.48.31-.98.31-1.09 0 0 .79-2.42 2.42-2.42s2.42 2.42 2.42 2.42h.56s.79-2.42 2.42-2.42S16.5 14.5 16.5 14.5c.17-.17.35-.42.93-.42s.93.42.93.42L19 17z"
+            />
+          </svg>
+          Local Folder Selection
+        </h3>
+        <input
+          type="file"
+          id="folderInput"
+          webkitdirectory
+          directory
+          multiple
+        />
+        <div id="localStatus" class="status" style="display: none"></div>
+        <div id="localFiles" class="file-list" style="display: none"></div>
       </div>
-      <div id="comparisonResults" class="comparison-results" style="display: none"></div>
+
+      <div class="section">
+        <h3>
+          <svg class="icon" viewBox="0 0 24 24">
+            <path
+              d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"
+            />
+          </svg>
+          Google Drive Selection
+        </h3>
+        <button id="driveInput">Select Google Drive Folder</button>
+        <drive-picker
+          client-id="193401091300-h7th1iqlf63qpj63irn6p4h3ie06c3cf.apps.googleusercontent.com"
+          app-id="193401091300"
+          id="gdrivePicker"
+          style="display: none"
+        >
+          <drive-picker-docs-view
+            enable-drives="true"
+            starred="true"
+            include-folders="true"
+            select-folder-enabled="true"
+          ></drive-picker-docs-view>
+        </drive-picker>
+        <div id="driveStatus" class="status" style="display: none"></div>
+        <div id="driveFiles" class="file-list" style="display: none"></div>
+      </div>
+
+      <div class="section">
+        <h3>
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+          </svg>
+          Comparison & Sync
+        </h3>
+        <button id="check" disabled>Compare Files</button>
+        <button id="syncButton" disabled style="display: none">
+          Start Sync
+        </button>
+        <div class="progress-bar" id="progressBar" style="display: none">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        <div
+          id="comparisonResults"
+          class="comparison-results"
+          style="display: none"
+        ></div>
+      </div>
     </div>
-  </div>
 
-  <script type="module" src="dist/index.js"></script>
-
-
-</body>
-
+    <script type="module" src="dist/index.js"></script>
+  </body>
 </html>

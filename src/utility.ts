@@ -1,3 +1,5 @@
+import type { FolderStructure } from "./types";
+
 export function formatFileSize(bytes: number) {
   if (bytes === 0) return "0 B";
   const k = 1024;
@@ -37,46 +39,3 @@ export function updateCheckButtonState(
   const hasDriveFiles = googleFolders.length > 0;
   checkButton.disabled = !(hasLocalFiles && hasDriveFiles);
 }
-
-async function initGAPI() {
-  if (!gapi.client?.drive) {
-    await new Promise((resolve) => {
-      gapi.load("client", resolve);
-    });
-
-    await gapi.client.init({
-      discoveryDocs: [
-        "https://www.googleapis.com/discovery/v1/apis/drive/v3/rest",
-      ],
-    });
-    console.log("GAPI loaded and Drive ready");
-  }
-}
-
-export async function getDescendants(token: string, parentFolderId: string) {
-  console.log(`parentFolderId is ${parentFolderId}`);
-  gapi.client.setToken({ access_token: token });
-  const res = await gapi.client.drive.files.list({
-    fields: "files(id, name, mimeType, parents, driveId)",
-    corpora: "drive",
-    parentFolderId: parent,
-    includeItemsFromAllDrives: true,
-    supportsAllDrives: true,
-  });
-  console.log("Drive files:", res.result.files);
-  return res.result.files;
-}
-
-export function getSharedId(folder_id: string) {
-  gapi.client.drive.files
-    .get({
-      fileId: folder_id,
-      supportsAllDrives: true,
-      fields: "id,name,driveId",
-    })
-    .then((response) => {
-      return response.result.driveId;
-    });
-}
-
-initGAPI();

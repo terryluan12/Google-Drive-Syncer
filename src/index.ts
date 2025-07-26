@@ -10,11 +10,17 @@ import {
   updateProgress,
   getRelativePath,
   updateCheckButtonState,
-  getDescendants,
-  getSharedId,
 } from "./utility.js";
 
+import type { FolderStructure } from "./types";
+
 import { displayComparisonResults, displayFileList } from "./display.js";
+
+import {
+  getDescendantStructure,
+  getSharedId,
+  getToken,
+} from "./google_drive.js";
 
 // DOM elements
 const folderInput = document.getElementById("folderInput") as HTMLInputElement;
@@ -33,6 +39,8 @@ const comparisonResults = document.getElementById(
 ) as HTMLDivElement;
 const progressBar = document.getElementById("progressBar") as HTMLDivElement;
 const progressFill = document.getElementById("progressFill") as HTMLDivElement;
+
+let google_token_authenticated = false;
 
 // State
 let localFileStructure = new Map();
@@ -87,28 +95,26 @@ drivePicker.addEventListener(
   async (event: PickerPickedEvent) => {
     try {
       const folder_id = event.detail.docs[0].id;
-      const sharedId = getSharedId(folder_id);
-      const customEvent = event;
-      const descendants = [];
-      googleFolders = customEvent.detail.docs || [];
+      const sharedId = await getSharedId(folder_id);
+      const folder_structure: FolderStructure = {};
+      googleFolders = event.detail.docs || [];
 
-      googleFolders.forEach(async (folder) => {
-        if (folder.mimeType === "application/vnd.google-apps.folder") {
-          descendants.push(folder.id);
-
-          const subfolders = await getDescendants(userToken, folder.id);
-          console.log("Subfolder:", subfolders);
-          if (subfolders) {
-            subfolders.forEach((subFolder) => {
-              console.log("Subfolder:", subFolder.name, subFolder.id);
-              descendants.push(subFolder.id);
-              getDescendants(userToken, folder.id);
-            });
-          }
+      for (const file of googleFolders) {
+        const file_id = file.id as string;
+        const file_name = file.name as string;
+        if (file.mimeType === "application/vnd.google-apps.folder") {
+          console.log(`Adding folder ${file_name} with id ${file_id}`);
+          folder_structure[(file_id, file_name)] = await getDescendantStructure(
+            userToken,
+            file.id,
+            sharedId,
+          );
+        } else {
+          console.log(`Adding file ${file_name} with id ${file_id}`);
+          folder_structure[(file_id, file_name)] = file_name;
+          console.log(`Selected non-folder: ${file}`);
         }
-      });
-
-      // TODO: Make sure that Google Folders contains all descendents
+      }
 
       if (googleFolders.length === 0) {
         showStatus(driveStatus, "No files selected from Google Drive", "error");
@@ -194,11 +200,12 @@ checkButton.addEventListener("click", async (e) => {
   }
 });
 
-driveInput.addEventListener("click", () => {
-  drivePicker.visible = true;
+driveInput.addEventListener("click", async () => {
+  // drivePicker.visible = true;
 
-  if (drivePicker) {
-    console.log("WOORKING");
+  if (!google_token_authenticated) {
+    console.log("Retrieving token");
+    google_token_authenticated = await getToken();
   } else {
     console.error("Couldn't retrieve drive picker");
   }

@@ -4,9 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Enhanced Syncer</title>
-    <script src="https://unpkg.com/@googleworkspace/drive-picker-element@0/dist/index.iife.min.js"></script>
-    <script src="https://apis.google.com/js/api.js"></script>
-    <script></script>
+    <script async defer type="module" src="dist/index.js"></script>
+    <script async defer type="module" src="dist/loadScripts.js"></script>
+
+    <script
+      defer
+      src="https://unpkg.com/@googleworkspace/drive-picker-element@0/dist/index.iife.min.js"
+    ></script>
     <link rel="stylesheet" href="styles.css" />
   </head>
 
@@ -48,7 +52,6 @@
           client-id="193401091300-h7th1iqlf63qpj63irn6p4h3ie06c3cf.apps.googleusercontent.com"
           app-id="193401091300"
           id="gdrivePicker"
-          style="display: none"
           prompt="none"
         >
           <drive-picker-docs-view
@@ -82,7 +85,5 @@
         ></div>
       </div>
     </div>
-
-    <script type="module" src="dist/index.js"></script>
   </body>
 </html>

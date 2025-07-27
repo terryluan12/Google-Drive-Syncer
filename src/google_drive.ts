@@ -1,17 +1,54 @@
-import { FolderStructure } from "./types";
+import { INode } from "./types.js";
 
-async function initGAPI() {
-  if (!gapi.client?.drive) {
-    await new Promise((resolve) => {
-      gapi.load("client", resolve);
-    });
+let gapiInited = false;
+let gisInited = false;
+let tokenClient: google.accounts.oauth2.TokenClient | null = null;
 
-    await gapi.client.init({
-      discoveryDocs: [
+export function gapiLoad() {
+  gapi.load("client", () => {
+    gapi.client.init({}).then(function () {
+      gapi.client.load(
         "https://www.googleapis.com/discovery/v1/apis/drive/v3/rest",
-      ],
+      );
+      gapiInited = true;
+      checkBeforeStart();
     });
     console.log("GAPI loaded and Drive ready");
+  });
+}
+
+export function gisInit() {
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id:
+      "193401091300-h7th1iqlf63qpj63irn6p4h3ie06c3cf.apps.googleusercontent.com",
+    scope: "https://www.googleapis.com/auth/drive.readonly",
+    callback: (response) => {
+      if (response.error) {
+        console.error(`Authentication failed: ${response.error}`);
+        return;
+      }
+      console.log("Got drive.readonly token:", response.access_token);
+      console.log(
+        `gapi.client access token is ${JSON.stringify(gapi.client.getToken())}`,
+      );
+      const driveAccessToken = response.access_token;
+
+      // TODO: Possibly remove gdrivePicker component
+      // Pass token into Drive Picker so it uses the same one
+      document
+        .getElementById("gdrivePicker")!
+        .setAttribute("oauth-token", driveAccessToken);
+    },
+  });
+  gisInited = true;
+  checkBeforeStart();
+}
+
+function checkBeforeStart() {
+  if (gapiInited && gisInited) {
+    // Start only when both gapi and gis are initialized.
+    document.getElementById("driveInput")!.style.visibility = "visible";
+    document!.getElementById("check")!.style.visibility = "visible";
   }
 }
 
@@ -19,8 +56,8 @@ export async function getDescendantStructure(
   token: string,
   parentFolderId: string,
   sharedId: string,
-): Promise<FolderStructure> {
-  const folder_structure: FolderStructure = {};
+): Promise<INode[]> {
+  const children: INode[] = [];
   const res = await gapi.client.drive.files.list({
     fields: "files(id, name, mimeType, parents, driveId)",
     corpora: "drive",
@@ -29,20 +66,25 @@ export async function getDescendantStructure(
     includeItemsFromAllDrives: true,
     supportsAllDrives: true,
   });
+  if (!res.result.files) {
+    return [];
+  }
   for (const file of res.result.files) {
     const file_id = file.id as string;
     const file_name = file.name as string;
     if (file.mimeType === "application/vnd.google-apps.folder") {
-      folder_structure[(file_id, file_name)] = await getDescendantStructure(
+      const current_child = INode(file_id, file_name, []);
+      current_child.children = await getDescendantStructure(
         token,
         file_id,
         sharedId,
       );
+      children.push(current_child);
     } else {
-      folder_structure[file_id] = file_name;
+      children.push(INode(file_id, file_name));
     }
   }
-  return folder_structure;
+  return children;
 }
 
 export async function getSharedId(folder_id: string) {
@@ -57,33 +99,14 @@ export async function getSharedId(folder_id: string) {
     });
 }
 
-export async function getToken(): Promise<boolean> {
-  return new Promise((resolve) => {
-    const tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id:
-        "193401091300-h7th1iqlf63qpj63irn6p4h3ie06c3cf.apps.googleusercontent.com",
-      scope: "https://www.googleapis.com/auth/drive.readonly",
-      callback: (response) => {
-        if (response.error) {
-          console.error(`Authentication failed: ${response.error}`);
-          resolve(false);
-          return;
-        }
-        console.log("Got drive.readonly token:", response.access_token);
-        const driveAccessToken = response.access_token;
-
-        // Pass token into Drive Picker so it uses the same one
-        document
-          .getElementById("gdrivePicker")
-          .setAttribute("oauth-token", driveAccessToken);
-        gapi.client.setToken({ access_token: driveAccessToken });
-        resolve(true);
-      },
-    });
-
-    // Request token (will prompt only once)
-    return tokenClient.requestAccessToken({ prompt: "" });
-  });
+export async function requestToken() {
+  if (!tokenClient) {
+    console.error("Token Client not initialized");
+    return;
+  }
+  if (gapi.client.getToken() === null) {
+    tokenClient.requestAccessToken({ prompt: "consent" });
+  } else {
+    tokenClient.requestAccessToken({ prompt: "consent" });
+  }
 }
-
-window.onload = initGAPI;

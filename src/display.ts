@@ -1,15 +1,18 @@
+import { DirectoryINode, INode } from "./types.js";
 import { formatFileSize } from "./utility.js";
 
 export function displayFileList(
   container: HTMLDivElement,
-  files: FileList | any[],
+  fileStructure: DirectoryINode | any[],
   isLocal = true,
 ) {
   container.innerHTML = "";
   container.style.display = "block";
 
-  const fileArray = isLocal ? Array.from(files) : files;
-  (fileArray as any[]).slice(0, 50).forEach((file: any) => {
+  const fileArray = isLocal
+    ? Array.from(fileStructure)
+    : fileStructure.children;
+  (fileArray as INode[]).slice(0, 50).forEach((file: INode) => {
     // Limit display to first 50 files
     const fileItem = document.createElement("div");
     fileItem.className = "file-item";
@@ -19,9 +22,7 @@ export function displayFileList(
         file.size,
       )})`;
     } else {
-      fileItem.textContent = `${file.name} (${
-        file.mimeType || "unknown type"
-      })`;
+      fileItem.textContent = `${file.name}`;
     }
 
     container.appendChild(fileItem);

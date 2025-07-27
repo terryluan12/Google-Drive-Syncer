@@ -12,7 +12,7 @@ import {
   updateCheckButtonState,
 } from "./utility.js";
 
-import type { FolderStructure } from "./types";
+import { DirectoryINode, INode } from "./types.js";
 
 import { displayComparisonResults, displayFileList } from "./display.js";
 
@@ -20,6 +20,7 @@ import {
   getDescendantStructure,
   getSharedId,
   getToken,
+  requestToken,
 } from "./google_drive.js";
 
 // DOM elements
@@ -94,29 +95,32 @@ drivePicker.addEventListener(
   "picker:picked",
   async (event: PickerPickedEvent) => {
     try {
-      const folder_id = event.detail.docs[0].id;
-      const sharedId = await getSharedId(folder_id);
-      const folder_structure: FolderStructure = {};
+      const folder_structure: DirectoryINode = INode(
+        "null",
+        "Root folder",
+        [],
+      ) as DirectoryINode;
       googleFolders = event.detail.docs || [];
 
       for (const file of googleFolders) {
         const file_id = file.id as string;
         const file_name = file.name as string;
+        // TODO: Deal with personal files. Currently assuming that it's a shared file
+        const sharedId = (await getSharedId(file_id)) as string;
+
         if (file.mimeType === "application/vnd.google-apps.folder") {
           console.log(`Adding folder ${file_name} with id ${file_id}`);
-          folder_structure[(file_id, file_name)] = await getDescendantStructure(
-            userToken,
-            file.id,
-            sharedId,
+          folder_structure.children = folder_structure.children.concat(
+            await getDescendantStructure(userToken, file.id, sharedId),
           );
         } else {
           console.log(`Adding file ${file_name} with id ${file_id}`);
-          folder_structure[(file_id, file_name)] = file_name;
+          folder_structure.children!.push(INode(file_id, file_name));
           console.log(`Selected non-folder: ${file}`);
         }
       }
 
-      if (googleFolders.length === 0) {
+      if (folder_structure.children.length === 0) {
         showStatus(driveStatus, "No files selected from Google Drive", "error");
         driveFiles.style.display = "none";
         updateCheckButtonState(checkButton, localFileStructure, googleFolders);
@@ -125,10 +129,10 @@ drivePicker.addEventListener(
 
       showStatus(
         driveStatus,
-        `Selected ${googleFolders.length} items from Google Drive`,
+        `Selected ${folder_structure.children.length} items from Google Drive`,
         "success",
       );
-      displayFileList(driveFiles, googleFolders, false);
+      displayFileList(driveFiles, folder_structure, false);
       updateCheckButtonState(checkButton, localFileStructure, googleFolders);
     } catch (error: any) {
       showStatus(
@@ -201,11 +205,10 @@ checkButton.addEventListener("click", async (e) => {
 });
 
 driveInput.addEventListener("click", async () => {
-  // drivePicker.visible = true;
+  drivePicker.visible = true;
 
   if (!google_token_authenticated) {
-    console.log("Retrieving token");
-    google_token_authenticated = await getToken();
+    requestToken();
   } else {
     console.error("Couldn't retrieve drive picker");
   }

@@ -33,7 +33,7 @@ export function displayFileList(
     moreItem.className = "file-item";
     moreItem.textContent = `... and ${fileArray.length - 50} more files`;
     moreItem.style.fontStyle = "italic";
-    moreItem.style.color = "#666";
+    moreItem.style.color = "##e9ecef";
     container.appendChild(moreItem);
   }
 }
@@ -58,10 +58,10 @@ export function displayComparisonResults(
         )
         .join("") +
       (data.common.length > 10
-        ? `<div style="font-style: italic; color: #666;">... and ${data.common.length - 10
+        ? `<div style="font-style: italic; color: #e9ecef;">... and ${data.common.length - 10
         } more</div>`
         : "")
-      : '<div style="color: #666; font-style: italic;">No common files found</div>'
+      : '<div style="color: #e9ecef; font-style: italic;">No common files found</div>'
     }
                 </div>
 
@@ -77,10 +77,10 @@ export function displayComparisonResults(
         )
         .join("") +
       (data.onlyLocal.length > 10
-        ? `<div style="font-style: italic; color: #666;">... and ${data.onlyLocal.length - 10
+        ? `<div style="font-style: italic; color: #e9ecef;">... and ${data.onlyLocal.length - 10
         } more</div>`
         : "")
-      : '<div style="color: #666; font-style: italic;">No local-only files</div>'
+      : '<div style="color: #e9ecef; font-style: italic;">No local-only files</div>'
     }
                 </div>
 
@@ -96,10 +96,10 @@ export function displayComparisonResults(
         )
         .join("") +
       (data.onlyDrive.length > 10
-        ? `<div style="font-style: italic; color: #666;">... and ${data.onlyDrive.length - 10
+        ? `<div style="font-style: italic; color: #e9ecef;">... and ${data.onlyDrive.length - 10
         } more</div>`
         : "")
-      : '<div style="color: #666; font-style: italic;">No drive-only files</div>'
+      : '<div style="color: #e9ecef; font-style: italic;">No drive-only files</div>'
     }
                 </div>
             `;

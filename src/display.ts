@@ -18,11 +18,11 @@ export function displayFileList(
     fileItem.className = "file-item";
 
     if (!file.isDirectory && isLocal) {
-      fileItem.textContent = `${file.name} ${file.relativePath} (${formatFileSize(
+      fileItem.textContent = `${file.relativePath} (${formatFileSize(
         file.size,
       )})`;
     } else {
-      fileItem.textContent = `${file.name} ${file.isDirectory ? "(Folder)" : "(Document)"}`;
+      fileItem.textContent = `${file.name} ${file.isDirectory ? "(Folder)" : "(File)"}`;
     }
 
     container.appendChild(fileItem);
@@ -44,7 +44,7 @@ export function displayComparisonResults(
 ) {
   comparisonResults.style.display = "block";
   comparisonResults.innerHTML = `
-                <h4>📊 Comparison Results</h4>
+                <h4>Comparison Results</h4>
                 
                 <div class="comparison-category">
                     <h4 style="color: #28a745;">✅ Files in both locations (${data.common.length
@@ -73,7 +73,7 @@ export function displayComparisonResults(
         .slice(0, 10)
         .map(
           (file: any) =>
-            `<div style="font-family: monospace; font-size: 12px; padding: 2px 0;">${file}</div>`,
+            `<div style="font-family: monospace; font-size: 12px; padding: 2px 0; font-weight: 600;">${file}</div>`,
         )
         .join("") +
       (data.onlyLocal.length > 10
@@ -92,7 +92,7 @@ export function displayComparisonResults(
         .slice(0, 10)
         .map(
           (file: any) =>
-            `<div style="font-family: monospace; font-size: 12px; padding: 2px 0;">${file}</div>`,
+            `<div style="font-family: monospace; font-size: 12px; padding: 2px 0; font-weight: 600;">${file}</div>`,
         )
         .join("") +
       (data.onlyDrive.length > 10

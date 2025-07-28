@@ -72,8 +72,9 @@ export async function getDescendantStructure(
   for (const file of res.result.files) {
     const file_id = file.id as string;
     const file_name = file.name as string;
+    const file_type = file.mimeType as string;
     if (file.mimeType === "application/vnd.google-apps.folder") {
-      const current_child = INode(file_id, file_name, []);
+      const current_child = INode(file_id, file_name, file_type, []);
       current_child.children = await getDescendantStructure(
         token,
         file_id,
@@ -81,7 +82,7 @@ export async function getDescendantStructure(
       );
       children.push(current_child);
     } else {
-      children.push(INode(file_id, file_name));
+      children.push(INode(file_id, file_name, file_type));
     }
   }
   return children;

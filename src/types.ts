@@ -1,6 +1,7 @@
 type BaseINode = {
   id: string;
   name: string;
+  fileType: string;
 };
 
 type FileINode = BaseINode & {
@@ -25,11 +26,13 @@ export function FileListDNode(fileList: FileList): DirectoryINode {
     children: undefined,
     size: file.size,
     relativePath: (file as any).webkitRelativePath || file.name,
+    fileType: file.type
   }));
 
   const directoryNode: DirectoryINode = {
     id: 'root',
     name: 'Uploaded Files',
+    fileType: 'Folder',
     isDirectory: true,
     children,
   };
@@ -41,12 +44,14 @@ export function FileListDNode(fileList: FileList): DirectoryINode {
 export function INode(
   id: string,
   name: string,
+  fileType: string,
   childrenOrFileInfo?: INode[] | { size: number; relativePath: string }
 ): INode {
   if (Array.isArray(childrenOrFileInfo)) {
     return {
       id,
       name,
+      fileType: "Folder",
       isDirectory: true,
       children: childrenOrFileInfo,
     } as DirectoryINode;
@@ -55,6 +60,7 @@ export function INode(
     return {
       id,
       name,
+      fileType,
       isDirectory: false,
       children: undefined,
     } as FileINode;

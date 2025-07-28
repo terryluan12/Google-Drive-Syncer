@@ -104,6 +104,7 @@ drivePicker.addEventListener(
       const folder_structure: DirectoryINode = INode(
         "null",
         "Root folder",
+        "application/vnd.google-apps.document",
         [],
       ) as DirectoryINode;
       googleFolders = event.detail.docs || [];
@@ -111,6 +112,7 @@ drivePicker.addEventListener(
       for (const file of googleFolders) {
         const file_id = file.id as string;
         const file_name = file.name as string;
+        const file_type = file.mimeType as string;
 
         // TODO: Deal with personal files. Currently assuming that it's a shared file
         const sharedId = (await getSharedId(file_id)) as string;
@@ -124,7 +126,7 @@ drivePicker.addEventListener(
 
         } else {
           console.log(`Adding file ${file_name} with id ${file_id}`);
-          folder_structure.children!.push(INode(file_id, file_name));
+          folder_structure.children!.push(INode(file_id, file_name, file_type));
           console.log(`Selected non-folder: ${file}`);
         }
       }
@@ -145,7 +147,11 @@ drivePicker.addEventListener(
       console.log("FOLDER: ", folder_structure);
       descendantFolders = folder_structure.children;
       descendantFolders.forEach(childFolder => {
-        if (childFolder.children) descendantFolders.push(...childFolder.children)
+        if (childFolder.children) descendantFolders.push(...childFolder.children);
+      })
+
+      descendantFolders.forEach(file => {
+        if (file.fileType == "application/vnd.google-apps.document") file.name += ".docx";
       })
       console.log("DESCENDANTS", descendantFolders);
       updateCheckButtonState(checkButton, localFileStructure, googleFolders);

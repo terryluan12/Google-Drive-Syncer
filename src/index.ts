@@ -12,14 +12,13 @@ import {
   updateCheckButtonState,
 } from "./utility.js";
 
-import { DirectoryINode, INode } from "./types.js";
+import { DirectoryINode, FileListDNode, INode } from "./types.js";
 
 import { displayComparisonResults, displayFileList } from "./display.js";
 
 import {
   getDescendantStructure,
   getSharedId,
-  getToken,
   requestToken,
 } from "./google_drive.js";
 
@@ -46,6 +45,7 @@ let google_token_authenticated = false;
 // State
 let localFileStructure = new Map();
 let googleFolders: any[] = [];
+let descendantFolders: any[] = [];
 let comparisonData: any = null;
 
 // Handle local folder selection
@@ -76,7 +76,13 @@ folderInput.addEventListener("change", () => {
     `Selected ${folderInput.files.length} files from local folder`,
     "success",
   );
-  displayFileList(localFiles, folderInput.files, true);
+  const fileList = folderInput.files;
+  if (fileList) {
+    const directoryList = FileListDNode(folderInput.files);
+    displayFileList(localFiles, directoryList, true);
+  }
+
+
   updateCheckButtonState(checkButton, localFileStructure, googleFolders);
 });
 
@@ -105,6 +111,7 @@ drivePicker.addEventListener(
       for (const file of googleFolders) {
         const file_id = file.id as string;
         const file_name = file.name as string;
+
         // TODO: Deal with personal files. Currently assuming that it's a shared file
         const sharedId = (await getSharedId(file_id)) as string;
 
@@ -113,6 +120,8 @@ drivePicker.addEventListener(
           folder_structure.children = folder_structure.children.concat(
             await getDescendantStructure(userToken, file.id, sharedId),
           );
+
+
         } else {
           console.log(`Adding file ${file_name} with id ${file_id}`);
           folder_structure.children!.push(INode(file_id, file_name));
@@ -133,6 +142,12 @@ drivePicker.addEventListener(
         "success",
       );
       displayFileList(driveFiles, folder_structure, false);
+      console.log("FOLDER: ", folder_structure);
+      descendantFolders = folder_structure.children;
+      descendantFolders.forEach(childFolder => {
+        if (childFolder.children) descendantFolders.push(...childFolder.children)
+      })
+      console.log("DESCENDANTS", descendantFolders);
       updateCheckButtonState(checkButton, localFileStructure, googleFolders);
     } catch (error: any) {
       showStatus(
@@ -164,7 +179,9 @@ checkButton.addEventListener("click", async (e) => {
   try {
     // Compare Implementation
     const localFiles = Array.from(localFileStructure.keys());
-    const driveFileNames = googleFolders.map((f) => f.name);
+    const driveFileNames = descendantFolders.map((f) => f.name);
+    console.log("STRUCTURE", googleFolders);
+    console.log("DRIVE FILES:", driveFileNames);
 
     const onlyLocal = localFiles.filter((localFile) => {
       const fileName = localFile.split("/").pop();

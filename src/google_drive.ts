@@ -20,7 +20,7 @@ export function gapiLoad() {
 export function gisInit() {
   tokenClient = google.accounts.oauth2.initTokenClient({
     client_id:
-      "193401091300-h7th1iqlf63qpj63irn6p4h3ie06c3cf.apps.googleusercontent.com",
+      "484235808891-k82rehob7m7m16dl2tit8j7989c992c6.apps.googleusercontent.com",
     scope: "https://www.googleapis.com/auth/drive.readonly",
     callback: (response) => {
       if (response.error) {

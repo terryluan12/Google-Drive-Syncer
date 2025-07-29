@@ -1,3 +1,4 @@
+import { INode } from "./types.js";
 export function formatFileSize(bytes: number) {
   if (bytes === 0) return "0 B";
   const k = 1024;
@@ -28,12 +29,20 @@ export function getRelativePath(fullPath: string) {
   return parts.slice(1).join("/"); // Remove root folder name
 }
 
+export function getFileName(fullPath: string): string {
+  const parts = fullPath.split("/");
+  if (parts.length === 0) {
+    throw Error("Error getFileName: parts array empty");
+  }
+  return parts.at(-1) as string;
+}
+
 export function updateCheckButtonState(
   checkButton: HTMLButtonElement,
-  localFileStructure: any,
-  googleFolders: any,
+  localFileStructure: INode[],
+  googleFolders: INode[],
 ) {
-  const hasLocalFiles = localFileStructure.size > 0;
+  const hasLocalFiles = localFileStructure.length > 0;
   const hasDriveFiles = googleFolders.length > 0;
   checkButton.disabled = !(hasLocalFiles && hasDriveFiles);
 }

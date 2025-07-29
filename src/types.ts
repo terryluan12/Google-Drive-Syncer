@@ -1,14 +1,17 @@
 type BaseINode = {
   id: string;
   name: string;
-  fileType: string;
+  //fileType: string;
+  size: number;
 };
 
 type FileINode = BaseINode & {
   isDirectory: false;
-  children: undefined;
-  size: number;
-  relativePath: string;
+// <<<<<<< child-comparing
+//   children: undefined;
+//   size: number;
+//   relativePath: string;
+// =======
 };
 
 export type DirectoryINode = BaseINode & {
@@ -16,57 +19,65 @@ export type DirectoryINode = BaseINode & {
   children: INode[];
 };
 
-export type INode = FileINode | DirectoryINode;
+export type INode = FileINode;
 
-export function FileListDNode(fileList: FileList): DirectoryINode {
-  const children: FileINode[] = Array.from(fileList).map((file, index) => ({
-    id: `${index}`,
-    name: file.name,
+// <<<<<<< child-comparing
+// export function FileListDNode(fileList: FileList): DirectoryINode {
+//   const children: FileINode[] = Array.from(fileList).map((file, index) => ({
+//     id: `${index}`,
+//     name: file.name,
+//     isDirectory: false,
+//     children: undefined,
+//     size: file.size,
+//     relativePath: (file as any).webkitRelativePath || file.name,
+//     fileType: file.type
+//   }));
+
+//   const directoryNode: DirectoryINode = {
+//     id: 'root',
+//     name: 'Uploaded Files',
+//     fileType: 'Folder',
+//     isDirectory: true,
+//     children,
+//   };
+
+//   return directoryNode;
+// }
+
+
+// export function INode(
+//   id: string,
+//   name: string,
+//   fileType: string,
+//   childrenOrFileInfo?: INode[] | { size: number; relativePath: string }
+// ): INode {
+//   if (Array.isArray(childrenOrFileInfo)) {
+//     return {
+//       id,
+//       name,
+//       fileType: "Folder",
+//       isDirectory: true,
+//       children: childrenOrFileInfo,
+//     } as DirectoryINode;
+//   } else if (childrenOrFileInfo == undefined) {
+//     //console.log(name, id); Displays all subfolders and subfiles
+//     return {
+//       id,
+//       name,
+//       fileType,
+//       isDirectory: false,
+//       children: undefined,
+//     } as FileINode;
+//   }
+
+//   throw new Error("Invalid arguments passed to createINode");
+export function INode(id: string, name: string, size: number): INode {
+  return {
+    id: id,
+    name: name,
+    size: size,
     isDirectory: false,
-    children: undefined,
-    size: file.size,
-    relativePath: (file as any).webkitRelativePath || file.name,
-    fileType: file.type
-  }));
-
-  const directoryNode: DirectoryINode = {
-    id: 'root',
-    name: 'Uploaded Files',
-    fileType: 'Folder',
-    isDirectory: true,
-    children,
   };
-
-  return directoryNode;
-}
-
-
-export function INode(
-  id: string,
-  name: string,
-  fileType: string,
-  childrenOrFileInfo?: INode[] | { size: number; relativePath: string }
-): INode {
-  if (Array.isArray(childrenOrFileInfo)) {
-    return {
-      id,
-      name,
-      fileType: "Folder",
-      isDirectory: true,
-      children: childrenOrFileInfo,
-    } as DirectoryINode;
-  } else if (childrenOrFileInfo == undefined) {
-    //console.log(name, id); Displays all subfolders and subfiles
-    return {
-      id,
-      name,
-      fileType,
-      isDirectory: false,
-      children: undefined,
-    } as FileINode;
-  }
-
-  throw new Error("Invalid arguments passed to createINode");
 }
 
 // export function INode(

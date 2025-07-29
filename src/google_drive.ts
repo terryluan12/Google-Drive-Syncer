@@ -4,6 +4,8 @@ let gapiInited = false;
 let gisInited = false;
 let tokenClient: google.accounts.oauth2.TokenClient | null = null;
 
+// Initialization functions
+
 export function gapiLoad() {
   gapi.load("client", () => {
     gapi.client.init({}).then(function () {
@@ -52,14 +54,16 @@ function checkBeforeStart() {
   }
 }
 
-export async function getDescendantStructure(
+//
+
+export async function getAllFilesInDriveFolder(
   token: string,
   parentFolderId: string,
   sharedId: string,
-): Promise<INode[]> {
-  const children: INode[] = [];
+  resultArray: INode[],
+) {
   const res = await gapi.client.drive.files.list({
-    fields: "files(id, name, mimeType, parents, driveId)",
+    fields: "files(id, name, mimeType, parents, driveId, size)",
     corpora: "drive",
     driveId: sharedId,
     q: `'${parentFolderId}' in parents`,
@@ -83,9 +87,13 @@ export async function getDescendantStructure(
       children.push(current_child);
     } else {
       children.push(INode(file_id, file_name, file_type));
+    if (file.mimeType !== "application/vnd.google-apps.folder") {
+      const file_size = Number(file.size);
+      resultArray.push(INode(file_id, file_name, file_size));
+    } else {
+      await getAllFilesInDriveFolder(token, file_id, sharedId, resultArray);
     }
   }
-  return children;
 }
 
 export async function getSharedId(folder_id: string) {
@@ -111,3 +119,11 @@ export async function requestToken() {
     tokenClient.requestAccessToken({ prompt: "consent" });
   }
 }
+
+export async function uploadFilesToDrive(files: INode[]) {
+  for (const file of files) {
+    uploadFileToDrive(file);
+  }
+}
+
+async function uploadFileToDrive(file: INode) {}

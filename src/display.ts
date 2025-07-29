@@ -1,13 +1,14 @@
-import { DirectoryINode, INode } from "./types.js";
+import { INode } from "./types.js";
 import { formatFileSize } from "./utility.js";
 
 export function displayFileList(
   container: HTMLDivElement,
-  fileStructure: DirectoryINode,
+  fileStructure: INode[],
   isLocal = true,
 ) {
   container.innerHTML = "";
   container.style.display = "block";
+
 
   const fileArray = isLocal
     ? Array.from(fileStructure.children) // TODO: Change back to flat Array.from(fileStructure) and fix iterable error
@@ -28,10 +29,10 @@ export function displayFileList(
     container.appendChild(fileItem);
   });
 
-  if (fileArray.length > 50) {
+  if (fileStructure.length > 50) {
     const moreItem = document.createElement("div");
     moreItem.className = "file-item";
-    moreItem.textContent = `... and ${fileArray.length - 50} more files`;
+    moreItem.textContent = `... and ${fileStructure.length - 50} more files`;
     moreItem.style.fontStyle = "italic";
     moreItem.style.color = "##e9ecef";
     container.appendChild(moreItem);
@@ -40,7 +41,9 @@ export function displayFileList(
 
 export function displayComparisonResults(
   comparisonResults: HTMLDivElement,
-  data: any,
+  onlyLocal: INode[],
+  onlyDrive: INode[],
+  common: INode[],
 ) {
   comparisonResults.style.display = "block";
   comparisonResults.innerHTML = `

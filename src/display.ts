@@ -47,7 +47,7 @@ export function displayComparisonResults(
         .slice(0, 10)
         .map(
           (file: any) =>
-            `<div style="font-family: monospace; font-size: 12px; padding: 2px 0; overflow-wrap: break-word;">${file}</div>`,
+            `<div style="font-family: monospace; font-size: 12px; padding: 2px 0; overflow-wrap: break-word;">${file.name}</div>`,
         )
         .join("") +
       (common.length > 10
@@ -66,7 +66,7 @@ export function displayComparisonResults(
         .slice(0, 10)
         .map(
           (file: any) =>
-            `<div style="font-family: monospace; font-size: 12px; padding: 2px 0; font-weight: 600; overflow-wrap: break-word;">${file}</div>`,
+            `<div style="font-family: monospace; font-size: 12px; padding: 2px 0; font-weight: 600; overflow-wrap: break-word;">${file.name}</div>`,
         )
         .join("") +
       (onlyLocal.length > 10
@@ -85,7 +85,7 @@ export function displayComparisonResults(
         .slice(0, 10)
         .map(
           (file: any) =>
-            `<div style="font-family: monospace; font-size: 12px; padding: 2px 0; font-weight: 600; overflow-wrap: break-word;">${file}</div>`,
+            `<div style="font-family: monospace; font-size: 12px; padding: 2px 0; font-weight: 600; overflow-wrap: break-word;">${file.name}</div>`,
         )
         .join("") +
       (onlyDrive.length > 10

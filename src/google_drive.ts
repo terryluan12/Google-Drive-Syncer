@@ -76,9 +76,10 @@ export async function getAllFilesInDriveFolder(
   for (const file of res.result.files) {
     const file_id = file.id as string;
     const file_name = file.name as string;
+    const file_type = file.mimeType as string;
     if (file.mimeType !== "application/vnd.google-apps.folder") {
       const file_size = Number(file.size);
-      resultArray.push(INode(file_id, file_name, file_size));
+      resultArray.push(INode(file_id, file_name, file_size, file_type));
     } else {
       await getAllFilesInDriveFolder(token, file_id, sharedId, resultArray);
     }

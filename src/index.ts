@@ -63,7 +63,7 @@ folderInput.addEventListener("change", () => {
     const relativePath = getRelativePath(file.webkitRelativePath);
     const file_name = getFileName(file.webkitRelativePath);
 
-    localFiles.push(INode(relativePath, file_name, file.size));
+    localFiles.push(INode(relativePath, file_name, file.size, file.type));
   }
 
   showStatus(
@@ -98,7 +98,6 @@ drivePicker.addEventListener(
         const file_name = file.name as string;
         // TODO: Deal with personal files. Currently assuming that it's a shared file
         const sharedId = (await getSharedId(file_id)) as string;
-
         if (file.mimeType === "application/vnd.google-apps.folder") {
           console.log(`Adding folder ${file_name} with id ${file_id}`);
           await getAllFilesInDriveFolder(
@@ -111,7 +110,7 @@ drivePicker.addEventListener(
         } else {
           console.log(`Adding file ${file_name} with id ${file_id}`);
           const file_size = Number(file.size);
-          googleFiles.push(INode(file_id, file_name, file_size));
+          googleFiles.push(INode(file_id, file_name, file_size, file.mimeType));
         }
       }
 
@@ -121,6 +120,20 @@ drivePicker.addEventListener(
         updateCheckButtonState(checkButton, localFiles, googleFiles);
         return;
       }
+
+      const mimeCompare: Record<string, string> = {
+        "application/vnd.google-apps.document": ".docx",
+        "application/vnd.google-apps.spreadsheet": ".xlsx",
+        "application/vnd.google-apps.presentation": ".pptx",
+      };
+
+      googleFiles.forEach(file => {
+        const extension = mimeCompare[file.fileType]
+        if (extension) {
+          file.name += extension;
+          console.log(`CHANGING TO ${extension}`);
+        }
+      })
 
       showStatus(
         driveStatus,

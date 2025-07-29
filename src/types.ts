@@ -2,6 +2,7 @@ type BaseINode = {
   id: string;
   name: string;
   size: number;
+  fileType: string;
 };
 
 type FileINode = BaseINode & {
@@ -15,11 +16,12 @@ export type DirectoryINode = BaseINode & {
 
 export type INode = FileINode;
 
-export function INode(id: string, name: string, size: number): INode {
+export function INode(id: string, name: string, size: number, fileType: string): INode {
   return {
     id: id,
     name: name,
     size: size,
     isDirectory: false,
+    fileType: fileType
   };
 }

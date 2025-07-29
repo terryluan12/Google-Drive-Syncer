@@ -54,10 +54,6 @@ export function createPickerElement(
   requestAccessToken: string,
 ) {
   const drivePicker = document.createElement("drive-picker");
-  drivePicker.setAttribute("client-id", "CLIENT_ID");
-  drivePicker.setAttribute("app-id", "APP_ID");
-  drivePicker.setAttribute("prompt", "none");
-
   const docsView = document.createElement("drive-picker-docs-view");
   docsView.setAttribute("include-folders", "true");
   docsView.setAttribute("select-folder-enabled", "true");

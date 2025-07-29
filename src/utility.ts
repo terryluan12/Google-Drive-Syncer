@@ -1,4 +1,6 @@
+import { onGooglePickerAuth, onGooglePickerPicked } from "./events.js";
 import { INode } from "./types.js";
+
 export function formatFileSize(bytes: number) {
   if (bytes === 0) return "0 B";
   const k = 1024;
@@ -45,4 +47,28 @@ export function updateCompareButtonState(
   const hasLocalFiles = localFileStructure.length > 0;
   const hasDriveFiles = googleFolders.length > 0;
   checkButton.disabled = !(hasLocalFiles && hasDriveFiles);
+}
+
+export function createPickerElement(
+  isShared: boolean,
+  requestAccessToken: string,
+) {
+  const drivePicker = document.createElement("drive-picker");
+  drivePicker.setAttribute("client-id", "CLIENT_ID");
+  drivePicker.setAttribute("app-id", "APP_ID");
+  drivePicker.setAttribute("prompt", "none");
+
+  const docsView = document.createElement("drive-picker-docs-view");
+  docsView.setAttribute("include-folders", "true");
+  docsView.setAttribute("select-folder-enabled", "true");
+  if (isShared) {
+    docsView.setAttribute("enable-drives", "true");
+  }
+
+  drivePicker.addEventListener("picker:authenticated", onGooglePickerAuth);
+  drivePicker.addEventListener("picker:picked", onGooglePickerPicked);
+  drivePicker.setAttribute("oauth-token", requestAccessToken);
+
+  drivePicker.appendChild(docsView);
+  document.body.appendChild(drivePicker);
 }

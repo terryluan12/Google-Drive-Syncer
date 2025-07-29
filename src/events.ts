@@ -9,7 +9,7 @@ import {
   progressBarDiv,
   progressFillDiv,
   comparisonResultsDiv,
-} from "./dom";
+} from "./dom.js";
 import type { PickerPickedEvent } from "@googleworkspace/drive-picker-element";
 
 import {
@@ -18,6 +18,7 @@ import {
   getRelativePath,
   updateCompareButtonState,
   getFileName,
+  createPickerElement,
 } from "./utility.js";
 
 import { INode } from "./types.js";
@@ -27,7 +28,7 @@ import { displayComparisonResults, displayFileList } from "./display.js";
 import {
   getAllFilesInDriveFolder,
   getSharedId,
-  requestToken,
+  getRequestToken,
 } from "./google_drive.js";
 
 let userToken: string = "";
@@ -65,7 +66,7 @@ export const onLocalPickerChange = () => {
   updateCompareButtonState(compareButton, localFiles, googleFiles);
 };
 
-export const onGooglePickerAuth = (event) => {
+export const onGooglePickerAuth = (event: any) => {
   console.log("Authenticated event:", event);
 
   // If token is included in the event detail
@@ -83,8 +84,7 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
     for (const file of googleFolderResponse) {
       const file_id = file.id as string;
       const file_name = file.name as string;
-      // TODO: Deal with personal files. Currently assuming that it's a shared file
-      const sharedId = (await getSharedId(file_id)) as string;
+      const sharedId = await getSharedId(file_id);
 
       if (file.mimeType === "application/vnd.google-apps.folder") {
         console.log(`Adding folder ${file_name} with id ${file_id}`);
@@ -94,7 +94,6 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
           sharedId,
           googleFiles,
         );
-        console.log(`Files is ${googleFiles}`);
       } else {
         console.log(`Adding file ${file_name} with id ${file_id}`);
         const file_size = Number(file.size);
@@ -147,7 +146,7 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
   }
 };
 
-export const onSyncButtonClick = async (e) => {
+export const onSyncButtonClick = async (e: MouseEvent) => {
   e.preventDefault();
 
   if (localOnlyFiles.length === 0) {
@@ -177,7 +176,7 @@ export const onSyncButtonClick = async (e) => {
   }
 };
 
-export const onCompareButtonClick = async (e) => {
+export const onCompareButtonClick = async (e: MouseEvent) => {
   e.preventDefault();
 
   if (localFiles.length === 0 || googleFiles.length === 0) {
@@ -235,6 +234,7 @@ export const onCompareButtonClick = async (e) => {
   }
 };
 
-export const onPickerButtonClick = async () => {
-  requestToken();
+export const onPickerButtonClick = async (isShared: boolean) => {
+  const requestAccessToken = await getRequestToken();
+  createPickerElement(isShared, requestAccessToken);
 };

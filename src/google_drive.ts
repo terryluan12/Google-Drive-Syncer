@@ -1,10 +1,14 @@
 import { INode } from "./types.js";
 
+import {
+  compareButton,
+  sharedDriveButton,
+  personalDriveButton,
+} from "./dom.js";
+
 let gapiInited = false;
 let gisInited = false;
 let tokenClient: google.accounts.oauth2.TokenClient | null = null;
-
-// Initialization functions
 
 export function gapiLoad() {
   gapi.load("client", () => {
@@ -23,27 +27,7 @@ export function gisInit() {
   tokenClient = google.accounts.oauth2.initTokenClient({
     client_id: "CLIENT_ID",
     scope: "https://www.googleapis.com/auth/drive.file",
-    callback: (response) => {
-      if (response.error) {
-        console.error(`Authentication failed: ${response.error}`);
-        return;
-      }
-      console.log("Got drive.readonly token:", response.access_token);
-      console.log(
-        `gapi.client access token is ${JSON.stringify(gapi.client.getToken())}`,
-      );
-      const driveAccessToken = response.access_token;
-
-      // TODO: Possibly remove component
-      // Pass token into Drive Picker so it uses the same one
-      document
-        .getElementById("sharedDrivePicker")!
-        .setAttribute("oauth-token", driveAccessToken);
-
-      document
-        .getElementById("personalDrivePicker")!
-        .setAttribute("oauth-token", driveAccessToken);
-    },
+    callback: () => {},
   });
   gisInited = true;
   checkBeforeStart();
@@ -52,10 +36,9 @@ export function gisInit() {
 function checkBeforeStart() {
   if (gapiInited && gisInited) {
     // Start only when both gapi and gis are initialized.
-    document.getElementById("sharedDriveButton")!.style.visibility = "visible";
-    document.getElementById("personalDriveButton")!.style.visibility =
-      "visible";
-    document!.getElementById("check")!.style.visibility = "visible";
+    sharedDriveButton.style.visibility = "visible";
+    personalDriveButton.style.visibility = "visible";
+    compareButton.style.visibility = "visible";
   }
 }
 
@@ -64,17 +47,26 @@ function checkBeforeStart() {
 export async function getAllFilesInDriveFolder(
   token: string,
   parentFolderId: string,
-  sharedId: string,
+  sharedId: string | null,
   resultArray: INode[],
 ) {
-  const res = await gapi.client.drive.files.list({
-    fields: "files(id, name, mimeType, parents, driveId, size)",
-    corpora: "drive",
-    driveId: sharedId,
-    q: `'${parentFolderId}' in parents`,
-    includeItemsFromAllDrives: true,
-    supportsAllDrives: true,
-  });
+  let res;
+  if (sharedId) {
+    res = await gapi.client.drive.files.list({
+      fields: "files(id, name, mimeType, parents, size)",
+      corpora: "drive",
+      driveId: sharedId,
+      q: `'${parentFolderId}' in parents`,
+      includeItemsFromAllDrives: true,
+      supportsAllDrives: true,
+    });
+  } else {
+    res = await gapi.client.drive.files.list({
+      fields: "files(id, name, mimeType, parents, size)",
+      q: `'${parentFolderId}' in parents`,
+    });
+  }
+
   if (!res.result.files) {
     return [];
   }
@@ -99,23 +91,43 @@ export async function getSharedId(folder_id: string) {
       fields: "id,name,driveId",
     })
     .then((response) => {
-      return response.result.driveId;
+      if (!response.result.driveId) {
+        return null;
+      } else {
+        return response.result.driveId;
+      }
     })
     .catch((reason) => {
-      console.log(`Shared ID not available: ${reason}`);
+      throw Error(`Something went wrong trying to fetch Shared ID: ${reason}`);
     });
 }
 
-export async function requestToken() {
+export async function getRequestToken(): Promise<string> {
   if (!tokenClient) {
-    console.error("Token Client not initialized");
-    return;
+    throw Error("Token Client not initialized");
   }
-  if (gapi.client.getToken() === null) {
-    tokenClient.requestAccessToken({ prompt: "consent" });
-  } else {
-    tokenClient.requestAccessToken({ prompt: "consent" });
+
+  const existingToken = gapi.client.getToken();
+  if (existingToken && existingToken.access_token) {
+    return existingToken.access_token;
   }
+
+  return new Promise((resolve, reject) => {
+    (tokenClient as any).callback = (
+      response: google.accounts.oauth2.TokenResponse,
+    ) => {
+      if (response.error) {
+        console.error(`Authentication failed: ${response.error}`);
+        reject(response);
+        return;
+      }
+      console.log(
+        `gapi.client access token is ${JSON.stringify(gapi.client.getToken())}`,
+      );
+      resolve(response.access_token);
+    };
+    tokenClient!.requestAccessToken({ prompt: "consent" });
+  });
 }
 
 export async function uploadFilesToDrive(files: INode[]) {

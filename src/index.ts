@@ -2,8 +2,6 @@ console.log("Enhanced Syncer loaded!");
 
 import {
   localPicker,
-  sharedDrivePicker,
-  personalDrivePicker,
   compareButton,
   sharedDriveButton,
   personalDriveButton,
@@ -12,8 +10,6 @@ import {
 
 import {
   onLocalPickerChange,
-  onGooglePickerAuth,
-  onGooglePickerPicked,
   onSyncButtonClick,
   onCompareButtonClick,
   onPickerButtonClick,
@@ -23,15 +19,11 @@ import { updateCompareButtonState } from "./utility.js";
 
 
 // Pickers
-sharedDrivePicker.addEventListener("picker:authenticated", onGooglePickerAuth);
-sharedDrivePicker.addEventListener("picker:picked", onGooglePickerPicked);
-personalDrivePicker.addEventListener("picker:authenticated", onGooglePickerAuth);
-personalDrivePicker.addEventListener("picker:picked", onGooglePickerPicked);
 localPicker.addEventListener("change", onLocalPickerChange);
 
 // Picker Button
-sharedDriveButton.addEventListener("click", onPickerButtonClick);
-personalDriveButton.addEventListener("click", onPickerButtonClick);
+sharedDriveButton.addEventListener("click", () => onPickerButtonClick(true));
+personalDriveButton.addEventListener("click", () => onPickerButtonClick(false));
 
 // Compare files
 compareButton.addEventListener("click", onCompareButtonClick);

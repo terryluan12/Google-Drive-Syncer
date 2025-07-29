@@ -1,6 +1,3 @@
-import type { DrivePickerElement } from "@googleworkspace/drive-picker-element";
-
-
 // Buttons
 export const sharedDriveButton = document.getElementById("sharedDriveButton") as HTMLInputElement;
 export const personalDriveButton = document.getElementById("personalDriveButton") as HTMLInputElement;
@@ -8,8 +5,6 @@ export const syncButton = document.getElementById("syncButton") as HTMLButtonEle
 export const compareButton = document.getElementById("compareButton") as HTMLButtonElement;
 
 // Pickers
-export const sharedDrivePicker = document.getElementById("sharedDrivePicker") as DrivePickerElement;
-export const personalDrivePicker = document.getElementById("personalDrivePicker") as DrivePickerElement;
 export const localPicker = document.getElementById("localPicker") as HTMLInputElement;
 
 // Divs

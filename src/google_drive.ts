@@ -23,7 +23,7 @@ export function gisInit() {
   tokenClient = google.accounts.oauth2.initTokenClient({
     client_id:
       "484235808891-k82rehob7m7m16dl2tit8j7989c992c6.apps.googleusercontent.com",
-    scope: "https://www.googleapis.com/auth/drive.readonly",
+    scope: "https://www.googleapis.com/auth/drive.file",
     callback: (response) => {
       if (response.error) {
         console.error(`Authentication failed: ${response.error}`);
@@ -76,17 +76,6 @@ export async function getAllFilesInDriveFolder(
   for (const file of res.result.files) {
     const file_id = file.id as string;
     const file_name = file.name as string;
-    const file_type = file.mimeType as string;
-    if (file.mimeType === "application/vnd.google-apps.folder") {
-      const current_child = INode(file_id, file_name, file_type, []);
-      current_child.children = await getDescendantStructure(
-        token,
-        file_id,
-        sharedId,
-      );
-      children.push(current_child);
-    } else {
-      children.push(INode(file_id, file_name, file_type));
     if (file.mimeType !== "application/vnd.google-apps.folder") {
       const file_size = Number(file.size);
       resultArray.push(INode(file_id, file_name, file_size));
@@ -126,4 +115,4 @@ export async function uploadFilesToDrive(files: INode[]) {
   }
 }
 
-async function uploadFileToDrive(file: INode) {}
+async function uploadFileToDrive(file: INode) { }

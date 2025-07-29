@@ -4,6 +4,8 @@ let gapiInited = false;
 let gisInited = false;
 let tokenClient: google.accounts.oauth2.TokenClient | null = null;
 
+// Initialization functions
+
 export function gapiLoad() {
   gapi.load("client", () => {
     gapi.client.init({}).then(function () {
@@ -21,7 +23,7 @@ export function gisInit() {
   tokenClient = google.accounts.oauth2.initTokenClient({
     client_id:
       "193401091300-h7th1iqlf63qpj63irn6p4h3ie06c3cf.apps.googleusercontent.com",
-    scope: "https://www.googleapis.com/auth/drive.readonly",
+    scope: "https://www.googleapis.com/auth/drive.file",
     callback: (response) => {
       if (response.error) {
         console.error(`Authentication failed: ${response.error}`);
@@ -52,14 +54,16 @@ function checkBeforeStart() {
   }
 }
 
-export async function getDescendantStructure(
+//
+
+export async function getAllFilesInDriveFolder(
   token: string,
   parentFolderId: string,
   sharedId: string,
-): Promise<INode[]> {
-  const children: INode[] = [];
+  resultArray: INode[],
+) {
   const res = await gapi.client.drive.files.list({
-    fields: "files(id, name, mimeType, parents, driveId)",
+    fields: "files(id, name, mimeType, parents, driveId, size)",
     corpora: "drive",
     driveId: sharedId,
     q: `'${parentFolderId}' in parents`,
@@ -72,19 +76,13 @@ export async function getDescendantStructure(
   for (const file of res.result.files) {
     const file_id = file.id as string;
     const file_name = file.name as string;
-    if (file.mimeType === "application/vnd.google-apps.folder") {
-      const current_child = INode(file_id, file_name, []);
-      current_child.children = await getDescendantStructure(
-        token,
-        file_id,
-        sharedId,
-      );
-      children.push(current_child);
+    if (file.mimeType !== "application/vnd.google-apps.folder") {
+      const file_size = Number(file.size);
+      resultArray.push(INode(file_id, file_name, file_size));
     } else {
-      children.push(INode(file_id, file_name));
+      await getAllFilesInDriveFolder(token, file_id, sharedId, resultArray);
     }
   }
-  return children;
 }
 
 export async function getSharedId(folder_id: string) {
@@ -110,3 +108,11 @@ export async function requestToken() {
     tokenClient.requestAccessToken({ prompt: "consent" });
   }
 }
+
+export async function uploadFilesToDrive(files: INode[]) {
+  for (const file of files) {
+    uploadFileToDrive(file);
+  }
+}
+
+async function uploadFileToDrive(file: INode) {}

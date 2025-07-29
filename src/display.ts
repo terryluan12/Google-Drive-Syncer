@@ -1,37 +1,27 @@
-import { DirectoryINode, INode } from "./types.js";
+import { INode } from "./types.js";
 import { formatFileSize } from "./utility.js";
 
 export function displayFileList(
   container: HTMLDivElement,
-  fileStructure: DirectoryINode | any[],
-  isLocal = true,
+  fileStructure: INode[],
 ) {
   container.innerHTML = "";
   container.style.display = "block";
 
-  const fileArray = isLocal
-    ? Array.from(fileStructure)
-    : fileStructure.children;
-  (fileArray as INode[]).slice(0, 50).forEach((file: INode) => {
+  fileStructure.slice(0, 50).forEach((file: INode) => {
     // Limit display to first 50 files
     const fileItem = document.createElement("div");
     fileItem.className = "file-item";
 
-    if (isLocal) {
-      fileItem.textContent = `${file.webkitRelativePath} (${formatFileSize(
-        file.size,
-      )})`;
-    } else {
-      fileItem.textContent = `${file.name}`;
-    }
+    fileItem.textContent = `${file.name} (${formatFileSize(file.size)})`;
 
     container.appendChild(fileItem);
   });
 
-  if (fileArray.length > 50) {
+  if (fileStructure.length > 50) {
     const moreItem = document.createElement("div");
     moreItem.className = "file-item";
-    moreItem.textContent = `... and ${fileArray.length - 50} more files`;
+    moreItem.textContent = `... and ${fileStructure.length - 50} more files`;
     moreItem.style.fontStyle = "italic";
     moreItem.style.color = "#666";
     container.appendChild(moreItem);
@@ -40,7 +30,9 @@ export function displayFileList(
 
 export function displayComparisonResults(
   comparisonResults: HTMLDivElement,
-  data: any,
+  onlyLocal: INode[],
+  onlyDrive: INode[],
+  common: INode[],
 ) {
   comparisonResults.style.display = "block";
   comparisonResults.innerHTML = `
@@ -48,20 +40,20 @@ export function displayComparisonResults(
                 
                 <div class="comparison-category">
                     <h4 style="color: #28a745;">✅ Files in both locations (${
-                      data.common.length
+                      common.length
                     })</h4>
                     ${
-                      data.common.length > 0
-                        ? data.common
+                      common.length > 0
+                        ? common
                             .slice(0, 10)
                             .map(
-                              (file: any) =>
-                                `<div style="font-family: monospace; font-size: 12px; padding: 2px 0;">${file}</div>`,
+                              (file: INode) =>
+                                `<div style="font-family: monospace; font-size: 12px; padding: 2px 0;">${file.name}</div>`,
                             )
                             .join("") +
-                          (data.common.length > 10
+                          (common.length > 10
                             ? `<div style="font-style: italic; color: #666;">... and ${
-                                data.common.length - 10
+                                common.length - 10
                               } more</div>`
                             : "")
                         : '<div style="color: #666; font-style: italic;">No common files found</div>'
@@ -70,20 +62,20 @@ export function displayComparisonResults(
 
                 <div class="comparison-category">
                     <h4 style="color: #ffc107;">📁 Only in local folder (${
-                      data.onlyLocal.length
+                      onlyLocal.length
                     })</h4>
                     ${
-                      data.onlyLocal.length > 0
-                        ? data.onlyLocal
+                      onlyLocal.length > 0
+                        ? onlyLocal
                             .slice(0, 10)
                             .map(
-                              (file: any) =>
-                                `<div style="font-family: monospace; font-size: 12px; padding: 2px 0;">${file}</div>`,
+                              (file: INode) =>
+                                `<div style="font-family: monospace; font-size: 12px; padding: 2px 0;">${file.name}</div>`,
                             )
                             .join("") +
-                          (data.onlyLocal.length > 10
+                          (onlyLocal.length > 10
                             ? `<div style="font-style: italic; color: #666;">... and ${
-                                data.onlyLocal.length - 10
+                                onlyLocal.length - 10
                               } more</div>`
                             : "")
                         : '<div style="color: #666; font-style: italic;">No local-only files</div>'
@@ -92,20 +84,20 @@ export function displayComparisonResults(
 
                 <div class="comparison-category">
                     <h4 style="color: #17a2b8;">☁️ Only in Google Drive (${
-                      data.onlyDrive.length
+                      onlyDrive.length
                     })</h4>
                     ${
-                      data.onlyDrive.length > 0
-                        ? data.onlyDrive
+                      onlyDrive.length > 0
+                        ? onlyDrive
                             .slice(0, 10)
                             .map(
-                              (file: any) =>
-                                `<div style="font-family: monospace; font-size: 12px; padding: 2px 0;">${file}</div>`,
+                              (file: INode) =>
+                                `<div style="font-family: monospace; font-size: 12px; padding: 2px 0;">${file.name}</div>`,
                             )
                             .join("") +
-                          (data.onlyDrive.length > 10
+                          (onlyDrive.length > 10
                             ? `<div style="font-style: italic; color: #666;">... and ${
-                                data.onlyDrive.length - 10
+                                onlyDrive.length - 10
                               } more</div>`
                             : "")
                         : '<div style="color: #666; font-style: italic;">No drive-only files</div>'

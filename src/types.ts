@@ -1,11 +1,11 @@
 type BaseINode = {
   id: string;
   name: string;
+  size: number;
 };
 
 type FileINode = BaseINode & {
   isDirectory: false;
-  children: undefined;
 };
 
 export type DirectoryINode = BaseINode & {
@@ -13,26 +13,13 @@ export type DirectoryINode = BaseINode & {
   children: INode[];
 };
 
-export type INode = FileINode | DirectoryINode;
+export type INode = FileINode;
 
-export function INode(
-  id: string,
-  name: string,
-  children: INode[] | undefined = undefined,
-): INode {
-  if (children == undefined) {
-    return {
-      id: id,
-      name: name,
-      isDirectory: false,
-      children: children,
-    };
-  } else {
-    return {
-      id: id,
-      name: name,
-      isDirectory: true,
-      children: children,
-    };
-  }
+export function INode(id: string, name: string, size: number): INode {
+  return {
+    id: id,
+    name: name,
+    size: size,
+    isDirectory: false,
+  };
 }

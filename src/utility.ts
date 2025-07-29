@@ -37,7 +37,7 @@ export function getFileName(fullPath: string): string {
   return parts.at(-1) as string;
 }
 
-export function updateCheckButtonState(
+export function updateCompareButtonState(
   checkButton: HTMLButtonElement,
   localFileStructure: INode[],
   googleFolders: INode[],

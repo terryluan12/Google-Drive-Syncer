@@ -21,8 +21,7 @@ export function gapiLoad() {
 
 export function gisInit() {
   tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id:
-      "484235808891-k82rehob7m7m16dl2tit8j7989c992c6.apps.googleusercontent.com",
+    client_id: "CLIENT_ID",
     scope: "https://www.googleapis.com/auth/drive.file",
     callback: (response) => {
       if (response.error) {
@@ -35,10 +34,14 @@ export function gisInit() {
       );
       const driveAccessToken = response.access_token;
 
-      // TODO: Possibly remove gdrivePicker component
+      // TODO: Possibly remove component
       // Pass token into Drive Picker so it uses the same one
       document
-        .getElementById("gdrivePicker")!
+        .getElementById("sharedDrivePicker")!
+        .setAttribute("oauth-token", driveAccessToken);
+
+      document
+        .getElementById("personalDrivePicker")!
         .setAttribute("oauth-token", driveAccessToken);
     },
   });
@@ -49,7 +52,9 @@ export function gisInit() {
 function checkBeforeStart() {
   if (gapiInited && gisInited) {
     // Start only when both gapi and gis are initialized.
-    document.getElementById("driveInput")!.style.visibility = "visible";
+    document.getElementById("sharedDriveButton")!.style.visibility = "visible";
+    document.getElementById("personalDriveButton")!.style.visibility =
+      "visible";
     document!.getElementById("check")!.style.visibility = "visible";
   }
 }
@@ -94,6 +99,9 @@ export async function getSharedId(folder_id: string) {
     })
     .then((response) => {
       return response.result.driveId;
+    })
+    .catch((reason) => {
+      console.log(`Shared ID not available: ${reason}`);
     });
 }
 
@@ -115,4 +123,4 @@ export async function uploadFilesToDrive(files: INode[]) {
   }
 }
 
-async function uploadFileToDrive(file: INode) { }
+async function uploadFileToDrive(file: INode) {}

@@ -25,9 +25,18 @@ import {
 
 // DOM elements
 const folderInput = document.getElementById("folderInput") as HTMLInputElement;
-const driveInput = document.getElementById("driveInput") as HTMLInputElement;
-const drivePicker = document.getElementById(
-  "gdrivePicker",
+const sharedDriveButton = document.getElementById(
+  "sharedDriveButton",
+) as HTMLInputElement;
+const personalDriveButton = document.getElementById(
+  "personalDriveButton",
+) as HTMLInputElement;
+const sharedDrivePicker = document.getElementById(
+  "sharedDrivePicker",
+) as DrivePickerElement;
+
+const personalDrivePicker = document.getElementById(
+  "personalDrivePicker",
 ) as DrivePickerElement;
 const checkButton = document.getElementById("check") as HTMLButtonElement;
 const syncButton = document.getElementById("syncButton") as HTMLButtonElement;
@@ -44,7 +53,7 @@ const progressFill = document.getElementById("progressFill") as HTMLDivElement;
 // State
 const localFiles: INode[] = [];
 const googleFiles: INode[] = [];
-let localOnlyFiles: INode[] = [];
+const localOnlyFiles: INode[] = [];
 
 // Handle local folder selection
 folderInput.addEventListener("change", () => {
@@ -76,7 +85,7 @@ folderInput.addEventListener("change", () => {
 });
 
 let userToken: string = "";
-drivePicker.addEventListener("picker:authenticated", (event) => {
+sharedDrivePicker.addEventListener("picker:authenticated", (event) => {
   console.log("Authenticated event:", event);
 
   // If token is included in the event detail
@@ -86,7 +95,70 @@ drivePicker.addEventListener("picker:authenticated", (event) => {
   }
 });
 
-drivePicker.addEventListener(
+sharedDrivePicker.addEventListener(
+  "picker:picked",
+  async (event: PickerPickedEvent) => {
+    try {
+      googleFiles.length = 0;
+      const googleFolderResponse = event.detail.docs;
+
+      for (const file of googleFolderResponse) {
+        const file_id = file.id as string;
+        const file_name = file.name as string;
+        // TODO: Deal with personal files. Currently assuming that it's a shared file
+        const sharedId = (await getSharedId(file_id)) as string;
+
+        if (file.mimeType === "application/vnd.google-apps.folder") {
+          console.log(`Adding folder ${file_name} with id ${file_id}`);
+          await getAllFilesInDriveFolder(
+            userToken,
+            file.id,
+            sharedId,
+            googleFiles,
+          );
+          console.log(`Files is ${googleFiles}`);
+        } else {
+          console.log(`Adding file ${file_name} with id ${file_id}`);
+          const file_size = Number(file.size);
+          googleFiles.push(INode(file_id, file_name, file_size));
+        }
+      }
+
+      if (googleFiles.length === 0) {
+        showStatus(driveStatus, "No files selected from Google Drive", "error");
+        driveFiles.style.display = "none";
+        updateCheckButtonState(checkButton, localFiles, googleFiles);
+        return;
+      }
+
+      showStatus(
+        driveStatus,
+        `Selected ${googleFiles.length} items from Google Drive`,
+        "success",
+      );
+      displayFileList(driveFiles, googleFiles);
+      updateCheckButtonState(checkButton, localFiles, googleFiles);
+    } catch (error: any) {
+      showStatus(
+        driveStatus,
+        `Error processing Google Drive selection: ${error.message}`,
+        "error",
+      );
+    }
+  },
+);
+
+personalDrivePicker.addEventListener("picker:authenticated", (event) => {
+  console.log("Authenticated event:", event);
+
+  // If token is included in the event detail
+  if (event.detail && event.detail.token) {
+    userToken = event.detail.token;
+    console.log("Access token:", userToken);
+  }
+});
+
+personalDrivePicker.addEventListener(
   "picker:picked",
   async (event: PickerPickedEvent) => {
     try {
@@ -193,7 +265,11 @@ checkButton.addEventListener("click", async (e) => {
   }
 });
 
-driveInput.addEventListener("click", async () => {
+sharedDriveButton.addEventListener("click", async () => {
+  requestToken();
+});
+
+personalDriveButton.addEventListener("click", async () => {
   requestToken();
 });
 

@@ -13,7 +13,7 @@ import {
   getFileName,
 } from "./utility.js";
 
-import { INode } from "./types.js";
+import { DirectoryINode, FileListDNode, INode } from "./types.js";
 
 import { displayComparisonResults, displayFileList } from "./display.js";
 
@@ -42,6 +42,10 @@ const progressBar = document.getElementById("progressBar") as HTMLDivElement;
 const progressFill = document.getElementById("progressFill") as HTMLDivElement;
 
 // State
+let localFileStructure = new Map();
+let googleFolders: any[] = [];
+let descendantFolders: any[] = [];
+let comparisonData: any = null;
 const localFiles: INode[] = [];
 const googleFiles: INode[] = [];
 let localOnlyFiles: INode[] = null;
@@ -71,8 +75,13 @@ folderInput.addEventListener("change", () => {
     `Selected ${folderInput.files.length} files from local folder`,
     "success",
   );
+  const fileList = folderInput.files;
+  if (fileList) {
+    const directoryList = FileListDNode(folderInput.files);
+  }
   displayFileList(localFilesDiv, localFiles);
   updateCheckButtonState(checkButton, localFiles, googleFiles);
+
 });
 
 let userToken: string = "";
@@ -90,12 +99,20 @@ drivePicker.addEventListener(
   "picker:picked",
   async (event: PickerPickedEvent) => {
     try {
+      const folder_structure: DirectoryINode = INode(
+        "null",
+        "Root folder",
+        "application/vnd.google-apps.document",
+        [],
+      ) as DirectoryINode;
       googleFiles.length = 0;
-      const googleFolderResponse = event.detail.docs;
+      googleFolderResponse = event.detail.docs || [];
 
       for (const file of googleFolderResponse) {
         const file_id = file.id as string;
         const file_name = file.name as string;
+        const file_type = file.mimeType as string;
+
         // TODO: Deal with personal files. Currently assuming that it's a shared file
         const sharedId = (await getSharedId(file_id)) as string;
 
@@ -107,9 +124,10 @@ drivePicker.addEventListener(
             sharedId,
             googleFiles,
           );
-          console.log(`Files is ${googleFiles}`);
+
         } else {
           console.log(`Adding file ${file_name} with id ${file_id}`);
+          folder_structure.children!.push(INode(file_id, file_name, file_type));
           const file_size = Number(file.size);
           googleFiles.push(INode(file_id, file_name, file_size));
         }
@@ -127,6 +145,18 @@ drivePicker.addEventListener(
         `Selected ${googleFiles.length} items from Google Drive`,
         "success",
       );
+//       displayFileList(driveFiles, folder_structure, false);
+//       console.log("FOLDER: ", folder_structure);
+//       descendantFolders = folder_structure.children;
+//       descendantFolders.forEach(childFolder => {
+//         if (childFolder.children) descendantFolders.push(...childFolder.children);
+//       })
+
+//       descendantFolders.forEach(file => {
+//         if (file.fileType == "application/vnd.google-apps.document") file.name += ".docx";
+//       })
+//       console.log("DESCENDANTS", descendantFolders);
+//       updateCheckButtonState(checkButton, localFileStructure, googleFolders);
       displayFileList(driveFiles, googleFiles);
       updateCheckButtonState(checkButton, localFiles, googleFiles);
     } catch (error: any) {
@@ -158,6 +188,10 @@ checkButton.addEventListener("click", async (e) => {
 
   try {
     // Compare Implementation
+//     const localFiles = Array.from(localFileStructure.keys());
+//     const driveFileNames = descendantFolders.map((f) => f.name);
+//     console.log("STRUCTURE", googleFolders);
+//     console.log("DRIVE FILES:", driveFileNames);
     const driveFileNames = googleFiles.map((f) => f.name);
 
     const onlyLocal = localFiles.filter((localFile) => {
@@ -193,7 +227,7 @@ checkButton.addEventListener("click", async (e) => {
   }
 });
 
-driveInput.addEventListener("click", async () => {
+    driveInput.addEventListener("click", async () => {
   requestToken();
 });
 

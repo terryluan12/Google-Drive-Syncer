@@ -53,7 +53,7 @@ export const onLocalPickerChange = () => {
     const relativePath = getRelativePath(file.webkitRelativePath);
     const file_name = getFileName(file.webkitRelativePath);
 
-    localFiles.push(INode(relativePath, file_name, file.size));
+    localFiles.push(INode(relativePath, file_name, file.size, file.type));
   }
 
   showStatus(
@@ -98,7 +98,7 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
       } else {
         console.log(`Adding file ${file_name} with id ${file_id}`);
         const file_size = Number(file.size);
-        googleFiles.push(INode(file_id, file_name, file_size));
+        googleFiles.push(INode(file_id, file_name, file_size, file.mimeType));
       }
     }
 
@@ -112,6 +112,24 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
       updateCompareButtonState(compareButton, localFiles, googleFiles);
       return;
     }
+
+    const mimeCompare: Record<string, string> = {
+      "application/vnd.google-apps.document": ".docx",
+
+      "application/vnd.google-apps.spreadsheet": ".xlsx",
+
+      "application/vnd.google-apps.presentation": ".pptx",
+    };
+
+    googleFiles.forEach((file) => {
+      const extension = mimeCompare[file.fileType];
+
+      if (extension) {
+        file.name += extension;
+
+        console.log(`CHANGING TO ${extension}`);
+      }
+    });
 
     showStatus(
       driveStatusDiv,

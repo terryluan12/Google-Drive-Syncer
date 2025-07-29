@@ -19,6 +19,7 @@ import {
   updateCompareButtonState,
   getFileName,
   createPickerElement,
+  getFileHash,
 } from "./utility.js";
 
 import { INode } from "./types.js";
@@ -38,7 +39,7 @@ const localFiles: INode[] = [];
 const googleFiles: INode[] = [];
 const localOnlyFiles: INode[] = [];
 
-export const onLocalPickerChange = () => {
+export const onLocalPickerChange = async () => {
   if (!localPicker.files || localPicker.files.length === 0) {
     localStatusDiv.style.display = "none";
     localFilesDiv.style.display = "none";
@@ -53,8 +54,8 @@ export const onLocalPickerChange = () => {
   for (const file of localPicker.files) {
     const relativePath = getRelativePath(file.webkitRelativePath);
     const file_name = getFileName(file.webkitRelativePath);
-
-    localFiles.push(INode(relativePath, file_name, file.size, file.type));
+    const hash = await getFileHash(file);
+    localFiles.push(INode(relativePath, file_name, file.size, file.type, hash));
   }
 
   showStatus(
@@ -97,7 +98,7 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
       } else {
         console.log(`Adding file ${file_name} with id ${file_id}`);
         const file_size = Number(file.size);
-        googleFiles.push(INode(file_id, file_name, file_size, file.mimeType));
+        googleFiles.push(INode(file_id, file_name, file_size, file.mimeType, file.hash));
       }
     }
 
@@ -193,20 +194,46 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
   updateProgress(progressFillDiv, 0);
 
   try {
-    // Compare Implementation
-    const driveFileNames = googleFiles.map((f) => f.name);
+    function normalizeFileName(name: string) {
+      return name
+        .normalize("NFC")
+        .replace(/\s+/g, " ")
+        .replace(/\u00A0/g, " ")
+        .replace(/\u200B/g, "")
+        .trim()
+        .toLowerCase();
+    }
 
-    const onlyLocal = localFiles.filter((localFile) => {
-      return !driveFileNames.includes(localFile.name);
-    });
+    const extensions = [".docx", ".xlsx", ".pptx"];
 
-    const onlyDrive = googleFiles.filter((driveFile) => {
-      return !localFiles.some((localFile) => localFile.name === driveFile.name);
-    });
+    function isGoogleNativeFile(fileName: string): boolean {
+      return extensions.some(ext => fileName.toLowerCase().endsWith(ext));
+    }
 
-    const common = localFiles.filter((localFile) => {
-      return driveFileNames.includes(localFile.name);
-    });
+    function compareFiles(localFile: any, driveFile: any): boolean {
+      const localName = normalizeFileName(localFile.name);
+      const driveName = normalizeFileName(driveFile.name);
+      const namesMatch = localName === driveName;
+
+      if (isGoogleNativeFile(localFile.name) || isGoogleNativeFile(driveFile.name)) {
+        return namesMatch;
+      } else {
+        return namesMatch && localFile.size === driveFile.size;
+      }
+    }
+
+    function onlySearch(firstList: any[], secondList: any[]): any[] {
+      return firstList.filter(firstItem =>
+        !secondList.some(secondItem => compareFiles(firstItem, secondItem))
+      );
+    }
+
+    const onlyLocal = onlySearch(localFiles, googleFiles);
+    const onlyDrive = onlySearch(googleFiles, localFiles);
+
+    const common = localFiles.filter(localFile =>
+      googleFiles.some(driveFile => compareFiles(localFile, driveFile))
+    );
 
     updateProgress(progressFillDiv, 100);
 

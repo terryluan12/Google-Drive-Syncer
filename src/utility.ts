@@ -39,6 +39,13 @@ export function getFileName(fullPath: string): string {
   return parts.at(-1) as string;
 }
 
+export async function getFileHash(file: File, byteCount = 10240): Promise<string> {
+  const slice = file.slice(0, byteCount);
+  const buffer = await slice.arrayBuffer();
+  const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
 export function updateCompareButtonState(
   checkButton: HTMLButtonElement,
   localFileStructure: INode[],

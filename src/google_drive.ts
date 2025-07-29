@@ -5,6 +5,7 @@ import {
   sharedDriveButton,
   personalDriveButton,
 } from "./dom.js";
+import { getFileHash } from "./utility.js";
 
 let gapiInited = false;
 let gisInited = false;
@@ -27,7 +28,7 @@ export function gisInit() {
   tokenClient = google.accounts.oauth2.initTokenClient({
     client_id: "CLIENT_ID",
     scope: "https://www.googleapis.com/auth/drive.file",
-    callback: () => {},
+    callback: () => { },
   });
   gisInited = true;
   checkBeforeStart();
@@ -74,9 +75,10 @@ export async function getAllFilesInDriveFolder(
     const file_id = file.id as string;
     const file_name = file.name as string;
     const file_type = file.mimeType as string;
+    const file_hash = "FIGURING_OUT";
     if (file.mimeType !== "application/vnd.google-apps.folder") {
       const file_size = Number(file.size);
-      resultArray.push(INode(file_id, file_name, file_size, file_type));
+      resultArray.push(INode(file_id, file_name, file_size, file_type, file_hash));
     } else {
       await getAllFilesInDriveFolder(token, file_id, sharedId, resultArray);
     }
@@ -136,4 +138,4 @@ export async function uploadFilesToDrive(files: INode[]) {
   }
 }
 
-async function uploadFileToDrive(file: INode) {}
+async function uploadFileToDrive(file: INode) { }

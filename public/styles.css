@@ -175,3 +175,16 @@ input[type="file"] {
   background: linear-gradient(45deg, #dab55f, #d9ae4c);
   transition: width 0.3s ease;
 }
+
+@media (max-width: 768px){
+  body {
+    flex-direction: column;
+    margin: auto;
+  }
+
+  .container {
+    max-width: 80%;
+    min-width: 40%;
+  }
+
+}

@@ -3,7 +3,7 @@ type BaseINode = {
   name: string;
   size: number;
   fileType: string;
-  hash: string;
+  hash: any;
 };
 
 type FileINode = BaseINode & {
@@ -17,7 +17,7 @@ export type DirectoryINode = BaseINode & {
 
 export type INode = FileINode;
 
-export function INode(id: string, name: string, size: number, fileType: string, hash: string): INode {
+export function INode(id: string, name: string, size: number, fileType: string, hash: any): INode {
   return {
     id: id,
     name: name,

@@ -5,7 +5,7 @@ import {
   sharedDriveButton,
   personalDriveButton,
 } from "./dom.js";
-import { getFileHash } from "./utility.js";
+import { getTextHash, normalizeText } from "./utility.js";
 
 let gapiInited = false;
 let gisInited = false;
@@ -43,8 +43,6 @@ function checkBeforeStart() {
   }
 }
 
-//
-
 export async function getAllFilesInDriveFolder(
   token: string,
   parentFolderId: string,
@@ -75,8 +73,21 @@ export async function getAllFilesInDriveFolder(
     const file_id = file.id as string;
     const file_name = file.name as string;
     const file_type = file.mimeType as string;
-    const file_hash = "FIGURING_OUT";
-    if (file.mimeType !== "application/vnd.google-apps.folder") {
+    let file_hash: any = "None";
+
+    if (!file_type.startsWith("application/vnd.google-apps.")) {
+      const downloadResponse = await gapi.client.drive.files.get({
+        fileId: file_id,
+        alt: 'media'
+      });
+      if (file_type !== "application/pdf") {
+        const rawText = normalizeText(downloadResponse.body);
+        file_hash = await getTextHash(rawText);
+        console.log(`Drive hash for ${file_name} is: ${file_hash}`);
+      }
+    }
+
+    if (file_type !== "application/vnd.google-apps.folder") {
       const file_size = Number(file.size);
       resultArray.push(INode(file_id, file_name, file_size, file_type, file_hash));
     } else {

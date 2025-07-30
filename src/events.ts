@@ -20,6 +20,8 @@ import {
   getFileName,
   createPickerElement,
   getFileHash,
+  getTextHash,
+  normalizeText,
 } from "./utility.js";
 
 import { INode } from "./types.js";
@@ -54,8 +56,15 @@ export const onLocalPickerChange = async () => {
   for (const file of localPicker.files) {
     const relativePath = getRelativePath(file.webkitRelativePath);
     const file_name = getFileName(file.webkitRelativePath);
-    const hash = await getFileHash(file);
+    const fileText = normalizeText(await file.text());
+
+    let hash: any = "None";
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+      hash = await getTextHash(fileText);
+      console.log(`Local hash for ${file.name} is: ${hash}`)
+    }
     localFiles.push(INode(relativePath, file_name, file.size, file.type, hash));
+
   }
 
   showStatus(
@@ -96,9 +105,10 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
           googleFiles,
         );
       } else {
+        const hash = await getFileHash(file);
         console.log(`Adding file ${file_name} with id ${file_id}`);
         const file_size = Number(file.size);
-        googleFiles.push(INode(file_id, file_name, file_size, file.mimeType, file.hash));
+        googleFiles.push(INode(file_id, file_name, file_size, file.mimeType, hash));
       }
     }
 
@@ -122,6 +132,7 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
     };
 
     googleFiles.forEach((file) => {
+
       const extension = mimeCompare[file.fileType];
 
       if (extension) {
@@ -218,7 +229,7 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
       if (isGoogleNativeFile(localFile.name) || isGoogleNativeFile(driveFile.name)) {
         return namesMatch;
       } else {
-        return namesMatch && localFile.size === driveFile.size;
+        return namesMatch && localFile.size === driveFile.size && localFile.hash === driveFile.hash;
       }
     }
 

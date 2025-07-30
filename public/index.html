@@ -54,8 +54,29 @@
       <div class="progress-bar" id="progressBar" style="display: none">
         <div class="progress-fill" id="progressFill" style="width: 0%"></div>
       </div>
-      <div id="comparisonResults" class="comparison-results" style="display: none"></div>
+
+      <div id="comparisonResults" class="comparison-results" style="display: none;">
+        <h4>Comparison Results</h4>
+
+        <div class="comparison-category">
+          <h4 style="color: #28a745;">✅ Files in both locations (<span id="common-count">0</span>)</h4>
+          <div id="common-files-list" class="file-list"></div>
+        </div>
+
+        <div class="comparison-category">
+          <h4 style="color: #ffc107;">📁 Only in local folder (<span id="local-count">0</span>)</h4>
+          <div id="local-files-list" class="file-list"></div>
+        </div>
+
+        <div class="comparison-category">
+          <h4 style="color: #17a2b8;">☁️ Only in Google Drive (<span id="drive-count">0</span>)</h4>
+          <div id="drive-files-list" class="file-list"></div>
+        </div>
+      </div>
+
+
     </div>
+  </div>
   </div>
 </body>
 

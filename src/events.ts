@@ -105,10 +105,9 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
           googleFiles,
         );
       } else {
-        const hash = await getFileHash(file);
         console.log(`Adding file ${file_name} with id ${file_id}`);
         const file_size = Number(file.size);
-        googleFiles.push(INode(file_id, file_name, file_size, file.mimeType, hash));
+        googleFiles.push(INode(file_id, file_name, file_size, file.mimeType, "temp"));
       }
     }
 
@@ -229,7 +228,7 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
       if (isGoogleNativeFile(localFile.name) || isGoogleNativeFile(driveFile.name)) {
         return namesMatch;
       } else {
-        return namesMatch && localFile.size === driveFile.size && localFile.hash === driveFile.hash;
+        return localFile.size === driveFile.size && localFile.hash === driveFile.hash;
       }
     }
 

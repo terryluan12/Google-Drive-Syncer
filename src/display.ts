@@ -7,26 +7,29 @@ export function displayFileList(
 ) {
   container.innerHTML = "";
   container.style.display = "block";
-
-  fileStructure.slice(0, 50).forEach((file: INode) => {
+  let totalSize = 0;
+  fileStructure.forEach((file: INode) => {
     // Limit display to first 50 files
     const fileItem = document.createElement("div");
     const sizeDisplay = file.size ? formatFileSize(file.size) : '';
+    totalSize += file.size ? file.size : 0;
     fileItem.className = "file-item";
 
     fileItem.textContent = `${file.name} (${sizeDisplay})`;
 
     container.appendChild(fileItem);
   });
-
-  if (fileStructure.length > 50) {
-    const moreItem = document.createElement("div");
-    moreItem.className = "file-item";
-    moreItem.textContent = `... and ${fileStructure.length - 50} more files`;
-    moreItem.style.fontStyle = "italic";
-    moreItem.style.color = "#666";
-    container.appendChild(moreItem);
-  }
+  const sizeTotal = document.createElement("div");
+  sizeTotal.textContent = `Total size: ${formatFileSize(totalSize)}`
+  container.appendChild(sizeTotal);
+  // if (fileStructure.length > 50) {
+  //   const moreItem = document.createElement("div");
+  //   moreItem.className = "file-item";
+  //   moreItem.textContent = `... and ${fileStructure.length - 50} more files`;
+  //   moreItem.style.fontStyle = "italic";
+  //   moreItem.style.color = "#666";
+  //   container.appendChild(moreItem);
+  // }
 }
 
 
@@ -37,64 +40,43 @@ export function displayComparisonResults(
   common: INode[],
 ) {
   comparisonResults.style.display = "block";
-  comparisonResults.innerHTML = `
-                <h4>Comparison Results</h4>
-                
-                <div class="comparison-category">
-                    <h4 style="color: #28a745;">✅ Files in both locations (${common.length
-    })</h4>
-                    ${common.length > 0
-      ? common
-        .slice(0, 10)
-        .map(
-          (file: any) =>
-            `<div style="font-family: monospace; font-size: 12px; padding: 2px 0; overflow-wrap: break-word;">${file.name}</div>`,
-        )
-        .join("") +
-      (common.length > 10
-        ? `<div style="font-style: italic; color: #e9ecef;">... and ${common.length - 10
-        } more</div>`
-        : "")
-      : '<div style="color: #e9ecef; font-style: italic;">No common files found</div>'
-    }
-                </div>
 
-                <div class="comparison-category">
-                    <h4 style="color: #ffc107;">📁 Only in local folder (${onlyLocal.length
-    })</h4>
-                    ${onlyLocal.length > 0
-      ? onlyLocal
-        .slice(0, 10)
-        .map(
-          (file: any) =>
-            `<div style="font-family: monospace; font-size: 12px; padding: 2px 0; font-weight: 600; overflow-wrap: break-word;">${file.name}</div>`,
-        )
-        .join("") +
-      (onlyLocal.length > 10
-        ? `<div style="font-style: italic; color: #e9ecef;">... and ${onlyLocal.length - 10
-        } more</div>`
-        : "")
-      : '<div style="color: #e9ecef; font-style: italic;">No local-only files</div>'
-    }
-                </div>
-
-                <div class="comparison-category">
-                    <h4 style="color: #17a2b8;">☁️ Only in Google Drive (${onlyDrive.length
-    })</h4>
-                    ${onlyDrive.length > 0
-      ? onlyDrive
-        .slice(0, 10)
-        .map(
-          (file: any) =>
-            `<div style="font-family: monospace; font-size: 12px; padding: 2px 0; font-weight: 600; overflow-wrap: break-word;">${file.name}</div>`,
-        )
-        .join("") +
-      (onlyDrive.length > 10
-        ? `<div style="font-style: italic; color: #e9ecef;">... and ${onlyDrive.length - 10
-        } more</div>`
-        : "")
-      : '<div style="color: #e9ecef; font-style: italic;">No drive-only files</div>'
-    }
-                </div>
-            `;
+  renderFileList(common, "common-files-list", "common-count");
+  renderFileList(onlyLocal, "local-files-list", "local-count", "600");
+  renderFileList(onlyDrive, "drive-files-list", "drive-count", "600");
 }
+
+function renderFileList(
+  files: INode[],
+  containerId: string,
+  countId: string,
+  fontWeight: string = "normal"
+) {
+  let currentIndex = 0;
+
+  const container = document.getElementById(containerId)!;
+  const countSpan = document.getElementById(countId)!;
+
+
+  container.innerHTML = "";
+  countSpan.textContent = files.length.toString();
+
+  if (files.length === 0) {
+    const empty = document.createElement("div");
+    empty.style.cssText = "color: #e9ecef; font-style: italic;";
+    empty.textContent = "No files found";
+    container.appendChild(empty);
+    return;
+  }
+  const renderBatch = () => {
+    const batch = files;
+    for (const file of batch) {
+      const item = document.createElement("div");
+      item.style.cssText = `font-family: monospace; font-size: 12px; padding: 2px 0; overflow-wrap: break-word; font-weight: ${fontWeight};`;
+      item.textContent = file.name;
+      container.appendChild(item);
+    }
+  };
+  renderBatch();
+}
+

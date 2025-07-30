@@ -11,9 +11,10 @@ export function displayFileList(
   fileStructure.slice(0, 50).forEach((file: INode) => {
     // Limit display to first 50 files
     const fileItem = document.createElement("div");
+    const sizeDisplay = file.size ? formatFileSize(file.size) : '';
     fileItem.className = "file-item";
 
-    fileItem.textContent = `${file.name} (${formatFileSize(file.size)})`;
+    fileItem.textContent = `${file.name} (${sizeDisplay})`;
 
     container.appendChild(fileItem);
   });

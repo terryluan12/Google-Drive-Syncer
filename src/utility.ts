@@ -1,4 +1,4 @@
-import { uploadNameSpan } from "./dom.js";
+import { uploadNameSpanDrive, uploadNameSpanLocal } from "./dom.js";
 import { onGooglePickerAuth, onGooglePickerPicked } from "./events.js";
 import { INode } from "./types.js";
 
@@ -24,14 +24,25 @@ export function updateProgress(
   progressFillDiv: HTMLDivElement,
   percentage: number,
   uploadName: string,
+  isLocal: boolean,
 ) {
   progressFillDiv.style.width = `${percentage}%`;
   if (uploadName.length < 44) {
-    uploadNameSpan.textContent = `${uploadName}`;
+    if (isLocal) {
+      uploadNameSpanLocal.textContent = `${uploadName}`;
+    }
+    else {
+      uploadNameSpanDrive.textContent = `${uploadName}`;
+    }
   }
   else {
     uploadName = uploadName.substring(0, 44);
-    uploadNameSpan.textContent = `${uploadName}...`
+    if (isLocal) {
+      uploadNameSpanLocal.textContent = `${uploadName}...`;
+    }
+    else {
+      uploadNameSpanDrive.textContent = `${uploadName}...`;
+    }
   }
 }
 

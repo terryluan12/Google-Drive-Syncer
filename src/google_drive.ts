@@ -8,7 +8,7 @@ import {
   pickerProgressFillDiv,
 } from "./dom.js";
 import { getTextHash, normalizeText, updateProgress } from "./utility.js";
-import { cancelDriveScan } from "./events.js";
+import { cancelUpload } from "./events.js";
 
 let gapiInited = false;
 let gisInited = false;
@@ -75,7 +75,7 @@ export async function getAllFilesInDriveFolder(
     return [];
   }
   for (const file of res.result.files) {
-    if (cancelDriveScan) {
+    if (cancelUpload) {
       return [];
     }
     const file_id = file.id as string;
@@ -103,7 +103,7 @@ export async function getAllFilesInDriveFolder(
     const percentage = (index / totalFiles) * 100;
 
 
-    updateProgress(pickerProgressFillDiv, percentage, file_name);
+    updateProgress(pickerProgressFillDiv, percentage, file_name, false);
 
     if (file_type !== "application/vnd.google-apps.folder") {
       const file_size = Number(file.size);

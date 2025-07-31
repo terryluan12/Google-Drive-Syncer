@@ -12,6 +12,8 @@ import {
   sharedDriveButton,
   personalDriveButton,
   pickerProgressDiv,
+  localProgressDiv,
+  localProgressFillDiv
 } from "./dom.js";
 import type { PickerPickedEvent } from "@googleworkspace/drive-picker-element";
 
@@ -37,7 +39,7 @@ import {
 } from "./google_drive.js";
 
 let userToken: string = "";
-export let cancelDriveScan = false;
+export let cancelUpload = false;
 // State
 const localFiles: INode[] = [];
 const googleFiles: INode[] = [];
@@ -53,13 +55,24 @@ export const onLocalPickerChange = async () => {
   }
 
   localFiles.length = 0;
-
+  localPicker.style.visibility = "hidden";
+  localProgressDiv.style.display = "block";
+  setCancelUpload(false);
+  let index = 1;
   // Process files and build structure
   for (const file of localPicker.files) {
+    if (cancelUpload) {
+      break;
+    }
     const relativePath = getRelativePath(file.webkitRelativePath);
     const file_name = getFileName(file.webkitRelativePath);
     const fileText = normalizeText(await file.text());
 
+    const totalFiles = localPicker.files.length;
+
+    const percentage = (index / totalFiles) * 100;
+    updateProgress(localProgressFillDiv, percentage, file_name, true);
+    index++;
     let hash: any = "None";
     if (!file.name.toLowerCase().endsWith(".pdf")) {
       hash = await getTextHash(fileText);
@@ -71,11 +84,14 @@ export const onLocalPickerChange = async () => {
 
   showStatus(
     localStatusDiv,
-    `Selected ${localPicker.files.length} files from local folder`,
+    `Selected ${localFiles.length} files from local folder`,
     "success",
   );
+  localPicker.style.visibility = "visible";
+  localProgressDiv.style.display = "none";
   displayFileList(localFilesDiv, localFiles);
   updateCompareButtonState(compareButton, localFiles, googleFiles);
+
 };
 
 export const onGooglePickerAuth = (event: any) => {
@@ -161,11 +177,11 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
   pickerProgressDiv.style.display = "none";
 };
 
-export function setCancelDriveScan(value: boolean) {
-  cancelDriveScan = value;
+export function setCancelUpload(value: boolean) {
+  cancelUpload = value;
 }
 export const onCancelButtonClick = async (e: MouseEvent) => {
-  setCancelDriveScan(true);
+  setCancelUpload(true);
 }
 
 export const onSyncButtonClick = async (e: MouseEvent) => {
@@ -184,7 +200,6 @@ export const onSyncButtonClick = async (e: MouseEvent) => {
 
   syncButton.disabled = true;
   progressBarDiv.style.display = "block";
-  updateProgress(progressFillDiv, 0, "");
 
   try {
     // Sync Implementation
@@ -212,7 +227,6 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
 
   compareButton.disabled = true;
   progressBarDiv.style.display = "block";
-  updateProgress(progressFillDiv, 0, "");
 
   try {
     function normalizeFileName(name: string) {
@@ -256,7 +270,6 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
       googleFiles.some(driveFile => compareFiles(localFile, driveFile))
     );
 
-    updateProgress(progressFillDiv, 100, "");
 
     // Display results
     displayComparisonResults(

@@ -6,7 +6,8 @@ import {
   sharedDriveButton,
   personalDriveButton,
   syncButton,
-  cancelButton
+  cancelButtonLocal,
+  cancelButtonDrive
 } from "./dom.js";
 
 import {
@@ -18,15 +19,15 @@ import {
 } from "./events.js";
 
 import { updateCompareButtonState } from "./utility.js";
-import { setCancelDriveScan } from "./events.js";
+import { setCancelUpload } from "./events.js";
 
 
 // Pickers
 localPicker.addEventListener("change", onLocalPickerChange);
 
 // Picker Button
-sharedDriveButton.addEventListener("click", () => { onPickerButtonClick(true); setCancelDriveScan(false); });
-personalDriveButton.addEventListener("click", () => { onPickerButtonClick(false); setCancelDriveScan(false); });
+sharedDriveButton.addEventListener("click", () => { onPickerButtonClick(true); setCancelUpload(false); });
+personalDriveButton.addEventListener("click", () => { onPickerButtonClick(false); setCancelUpload(false); });
 
 // Compare files
 compareButton.addEventListener("click", onCompareButtonClick);
@@ -35,7 +36,8 @@ compareButton.addEventListener("click", onCompareButtonClick);
 syncButton.addEventListener("click", onSyncButtonClick);
 
 // Cancel upload
-cancelButton.addEventListener("click", onCancelButtonClick);
+cancelButtonLocal.addEventListener("click", onCancelButtonClick);
+cancelButtonDrive.addEventListener("click", onCancelButtonClick);
 
 // Initialize
 updateCompareButtonState(compareButton, [], []);

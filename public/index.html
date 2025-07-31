@@ -24,6 +24,13 @@
         </svg>
         Local Folder Selection
       </h3>
+      <div id="localProgress" style="display: none">
+        <div class="progress-bar">
+          <div class="progress-text" id="localText">UPLOADING <span id="uploadNameLocal"></span></div>
+          <div class="progress-fill" id="localProgressFill" style="width: 0%"></div>
+        </div>
+        <div class="cancel"><button id="cancelButtonLocal">Cancel</button></div>
+      </div>
       <input type="file" id="localPicker" webkitdirectory directory multiple />
       <div id="localStatus" class="status" style="display: none"></div>
       <div id="localFiles" class="file-list" style="display: none"></div>
@@ -39,10 +46,10 @@
       </h3>
       <div id="pickerProgress" style="display: none">
         <div class="progress-bar">
-          <div class="progress-text" id="progressText">UPLOADING <span id="uploadName"></span></div>
+          <div class="progress-text" id="progressText">UPLOADING <span id="uploadNameDrive"></span></div>
           <div class="progress-fill" id="pickerProgressFill" style="width: 0%"></div>
         </div>
-        <div class="cancel"><button id="cancelButton">Cancel</button></div>
+        <div class="cancel"><button id="cancelButtonDrive">Cancel</button></div>
       </div>
 
 

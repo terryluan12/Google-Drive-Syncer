@@ -1,114 +1,82 @@
+import { INode } from "./types.js";
 import { formatFileSize } from "./utility.js";
 
 export function displayFileList(
   container: HTMLDivElement,
-  files: FileList,
-  isLocal = true
+  fileStructure: INode[],
 ) {
   container.innerHTML = "";
   container.style.display = "block";
-
-  const fileArray = isLocal ? Array.from(files) : files;
-  fileArray.slice(0, 50).forEach((file) => {
+  let totalSize = 0;
+  fileStructure.forEach((file: INode) => {
     // Limit display to first 50 files
     const fileItem = document.createElement("div");
+    const sizeDisplay = file.size ? formatFileSize(file.size) : '';
+    totalSize += file.size ? file.size : 0;
     fileItem.className = "file-item";
 
-    if (isLocal) {
-      fileItem.textContent = `${file.webkitRelativePath} (${formatFileSize(
-        file.size
-      )})`;
-    } else {
-      fileItem.textContent = `${file.name} (${
-        file.mimeType || "unknown type"
-      })`;
-    }
+    fileItem.textContent = `${file.name} (${sizeDisplay})`;
 
     container.appendChild(fileItem);
   });
-
-  if (fileArray.length > 50) {
-    const moreItem = document.createElement("div");
-    moreItem.className = "file-item";
-    moreItem.textContent = `... and ${fileArray.length - 50} more files`;
-    moreItem.style.fontStyle = "italic";
-    moreItem.style.color = "#666";
-    container.appendChild(moreItem);
-  }
+  const sizeTotal = document.createElement("div");
+  sizeTotal.textContent = `Total size: ${formatFileSize(totalSize)}`
+  container.appendChild(sizeTotal);
+  // if (fileStructure.length > 50) {
+  //   const moreItem = document.createElement("div");
+  //   moreItem.className = "file-item";
+  //   moreItem.textContent = `... and ${fileStructure.length - 50} more files`;
+  //   moreItem.style.fontStyle = "italic";
+  //   moreItem.style.color = "#666";
+  //   container.appendChild(moreItem);
+  // }
 }
+
 
 export function displayComparisonResults(
   comparisonResults: HTMLDivElement,
-  data
+  onlyLocal: INode[],
+  onlyDrive: INode[],
+  common: INode[],
 ) {
   comparisonResults.style.display = "block";
-  comparisonResults.innerHTML = `
-                <h4>📊 Comparison Results</h4>
-                
-                <div class="comparison-category">
-                    <h4 style="color: #28a745;">✅ Files in both locations (${
-                      data.common.length
-                    })</h4>
-                    ${
-                      data.common.length > 0
-                        ? data.common
-                            .slice(0, 10)
-                            .map(
-                              (file) =>
-                                `<div style="font-family: monospace; font-size: 12px; padding: 2px 0;">${file}</div>`
-                            )
-                            .join("") +
-                          (data.common.length > 10
-                            ? `<div style="font-style: italic; color: #666;">... and ${
-                                data.common.length - 10
-                              } more</div>`
-                            : "")
-                        : '<div style="color: #666; font-style: italic;">No common files found</div>'
-                    }
-                </div>
 
-                <div class="comparison-category">
-                    <h4 style="color: #ffc107;">📁 Only in local folder (${
-                      data.onlyLocal.length
-                    })</h4>
-                    ${
-                      data.onlyLocal.length > 0
-                        ? data.onlyLocal
-                            .slice(0, 10)
-                            .map(
-                              (file) =>
-                                `<div style="font-family: monospace; font-size: 12px; padding: 2px 0;">${file}</div>`
-                            )
-                            .join("") +
-                          (data.onlyLocal.length > 10
-                            ? `<div style="font-style: italic; color: #666;">... and ${
-                                data.onlyLocal.length - 10
-                              } more</div>`
-                            : "")
-                        : '<div style="color: #666; font-style: italic;">No local-only files</div>'
-                    }
-                </div>
-
-                <div class="comparison-category">
-                    <h4 style="color: #17a2b8;">☁️ Only in Google Drive (${
-                      data.onlyDrive.length
-                    })</h4>
-                    ${
-                      data.onlyDrive.length > 0
-                        ? data.onlyDrive
-                            .slice(0, 10)
-                            .map(
-                              (file) =>
-                                `<div style="font-family: monospace; font-size: 12px; padding: 2px 0;">${file}</div>`
-                            )
-                            .join("") +
-                          (data.onlyDrive.length > 10
-                            ? `<div style="font-style: italic; color: #666;">... and ${
-                                data.onlyDrive.length - 10
-                              } more</div>`
-                            : "")
-                        : '<div style="color: #666; font-style: italic;">No drive-only files</div>'
-                    }
-                </div>
-            `;
+  renderFileList(common, "common-files-list", "common-count");
+  renderFileList(onlyLocal, "local-files-list", "local-count", "600");
+  renderFileList(onlyDrive, "drive-files-list", "drive-count", "600");
 }
+
+function renderFileList(
+  files: INode[],
+  containerId: string,
+  countId: string,
+  fontWeight: string = "normal"
+) {
+  let currentIndex = 0;
+
+  const container = document.getElementById(containerId)!;
+  const countSpan = document.getElementById(countId)!;
+
+
+  container.innerHTML = "";
+  countSpan.textContent = files.length.toString();
+
+  if (files.length === 0) {
+    const empty = document.createElement("div");
+    empty.style.cssText = "color: #e9ecef; font-style: italic;";
+    empty.textContent = "No files found";
+    container.appendChild(empty);
+    return;
+  }
+  const renderBatch = () => {
+    const batch = files;
+    for (const file of batch) {
+      const item = document.createElement("div");
+      item.style.cssText = `font-family: monospace; font-size: 12px; padding: 2px 0; overflow-wrap: break-word; font-weight: ${fontWeight};`;
+      item.textContent = file.name;
+      container.appendChild(item);
+    }
+  };
+  renderBatch();
+}
+

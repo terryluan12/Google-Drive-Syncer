@@ -1,193 +1,35 @@
 console.log("Enhanced Syncer loaded!");
 
-import type {
-  DrivePickerElement,
-  PickerPickedEvent,
-} from "@googleworkspace/drive-picker-element";
+import {
+  localPicker,
+  compareButton,
+  sharedDriveButton,
+  personalDriveButton,
+  syncButton,
+} from "./dom.js";
 
 import {
-  showStatus,
-  updateProgress,
-  getRelativePath,
-  updateCheckButtonState,
-} from "./utility.js";
+  onLocalPickerChange,
+  onSyncButtonClick,
+  onCompareButtonClick,
+  onPickerButtonClick,
+} from "./events.js";
 
-import { displayComparisonResults, displayFileList } from "./display.js";
+import { updateCompareButtonState } from "./utility.js";
 
-// DOM elements
-const folderInput = document.getElementById("folderInput") as HTMLInputElement;
-const driveInput = document.getElementById("driveInput") as HTMLInputElement;
-const drivePicker = document.getElementById(
-  "gdrivePicker"
-) as DrivePickerElement;
-const checkButton = document.getElementById("check") as HTMLButtonElement;
-const syncButton = document.getElementById("syncButton") as HTMLButtonElement;
-const localStatus = document.getElementById("localStatus") as HTMLDivElement;
-const driveStatus = document.getElementById("driveStatus") as HTMLDivElement;
-const localFiles = document.getElementById("localFiles") as HTMLDivElement;
-const driveFiles = document.getElementById("driveFiles") as HTMLDivElement;
-const comparisonResults = document.getElementById(
-  "comparisonResults"
-) as HTMLDivElement;
-const progressBar = document.getElementById("progressBar") as HTMLDivElement;
-const progressFill = document.getElementById("progressFill") as HTMLDivElement;
 
-// State
-let localFileStructure = new Map();
-let googleFolders: any[] = [];
-let comparisonData: any = null;
+// Pickers
+localPicker.addEventListener("change", onLocalPickerChange);
 
-// Handle local folder selection
-folderInput.addEventListener("change", () => {
-  if (!folderInput.files || folderInput.files.length === 0) {
-    localStatus.style.display = "none";
-    localFiles.style.display = "none";
-    localFileStructure.clear();
-    updateCheckButtonState(checkButton, localFileStructure, googleFolders);
-    return;
-  }
-
-  localFileStructure.clear();
-
-  // Process files and build structure
-  for (const file of folderInput.files) {
-    const relativePath = getRelativePath(file.webkitRelativePath);
-    localFileStructure.set(relativePath, {
-      file: file,
-      size: file.size,
-      lastModified: file.lastModified,
-      path: relativePath,
-    });
-  }
-
-  showStatus(
-    localStatus,
-    `Selected ${folderInput.files.length} files from local folder`,
-    "success"
-  );
-  displayFileList(localFiles, folderInput.files, true);
-  updateCheckButtonState(checkButton, localFileStructure, googleFolders);
-});
-
-drivePicker.addEventListener("picker:picked", (event) => {
-  try {
-    const customEvent = event;
-    googleFolders = customEvent.detail.docs || [];
-    // TODO: Make sure that Google Folders contains all descendents
-
-    if (googleFolders.length === 0) {
-      showStatus(driveStatus, "No files selected from Google Drive", "error");
-      driveFiles.style.display = "none";
-      updateCheckButtonState(checkButton, localFileStructure, googleFolders);
-      return;
-    }
-
-    showStatus(
-      driveStatus,
-      `Selected ${googleFolders.length} items from Google Drive`,
-      "success"
-    );
-    displayFileList(driveFiles, googleFolders, false);
-    updateCheckButtonState(checkButton, localFileStructure, googleFolders);
-  } catch (error: any) {
-    showStatus(
-      driveStatus,
-      `Error processing Google Drive selection: ${error.message}`,
-      "error"
-    );
-  }
-});
+// Picker Button
+sharedDriveButton.addEventListener("click", () => onPickerButtonClick(true));
+personalDriveButton.addEventListener("click", () => onPickerButtonClick(false));
 
 // Compare files
-checkButton.addEventListener("click", async (e) => {
-  e.preventDefault();
-
-  if (localFileStructure.size === 0 || googleFolders.length === 0) {
-    showStatus(
-      comparisonResults,
-      "Please select both local folder and Google Drive items first",
-      "error"
-    );
-    return;
-  }
-
-  checkButton.disabled = true;
-  progressBar.style.display = "block";
-  updateProgress(progressFill, 0);
-
-  try {
-    // Compare Implementation
-    const localFiles = Array.from(localFileStructure.keys());
-    const driveFileNames = googleFolders.map((f) => f.name);
-
-    const onlyLocal = localFiles.filter((localFile) => {
-      const fileName = localFile.split("/").pop();
-      return !driveFileNames.includes(fileName);
-    });
-
-    const onlyDrive = driveFileNames.filter((driveFile) => {
-      return !localFiles.some(
-        (localFile) => localFile.split("/").pop() === driveFile
-      );
-    });
-
-    const common = localFiles.filter((localFile) => {
-      const fileName = localFile.split("/").pop();
-      return driveFileNames.includes(fileName);
-    });
-
-    updateProgress(progressFill, 100);
-
-    // Display results
-    comparisonData = { onlyLocal, onlyDrive, common };
-    displayComparisonResults(comparisonResults, comparisonData);
-
-    syncButton.style.display = "inline-block";
-    syncButton.disabled = false;
-  } catch (error: any) {
-    showStatus(
-      comparisonResults,
-      `Comparison failed: ${error.message}`,
-      "error"
-    );
-  } finally {
-    checkButton.disabled = false;
-    setTimeout(() => {
-      progressBar.style.display = "none";
-    }, 1000);
-  }
-});
+compareButton.addEventListener("click", onCompareButtonClick);
 
 // Sync functionality (placeholder)
-syncButton.addEventListener("click", async (e) => {
-  e.preventDefault();
-
-  if (!comparisonData) {
-    alert("Please run comparison first");
-    return;
-  }
-
-  const confirmSync = confirm(
-    `This will sync:\n- ${comparisonData.onlyLocal.length} files to Google Drive\n- ${comparisonData.onlyDrive.length} files from Google Drive\n\nProceed?`
-  );
-
-  if (!confirmSync) return;
-
-  syncButton.disabled = true;
-  progressBar.style.display = "block";
-  updateProgress(progressFill, 0);
-
-  try {
-    // Sync Implementation
-  } catch (error: any) {
-    alert(`Sync failed: ${error.message}`);
-  } finally {
-    syncButton.disabled = false;
-    setTimeout(() => {
-      progressBar.style.display = "none";
-    }, 1000);
-  }
-});
+syncButton.addEventListener("click", onSyncButtonClick);
 
 // Initialize
-updateCheckButtonState(checkButton, localFileStructure, googleFolders);
+updateCompareButtonState(compareButton, [], []);

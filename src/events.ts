@@ -9,6 +9,9 @@ import {
   progressBarDiv,
   progressFillDiv,
   comparisonResultsDiv,
+  sharedDriveButton,
+  personalDriveButton,
+  pickerProgressDiv,
 } from "./dom.js";
 import type { PickerPickedEvent } from "@googleworkspace/drive-picker-element";
 
@@ -19,7 +22,6 @@ import {
   updateCompareButtonState,
   getFileName,
   createPickerElement,
-  getFileHash,
   getTextHash,
   normalizeText,
 } from "./utility.js";
@@ -35,7 +37,7 @@ import {
 } from "./google_drive.js";
 
 let userToken: string = "";
-
+export let cancelDriveScan = false;
 // State
 const localFiles: INode[] = [];
 const googleFiles: INode[] = [];
@@ -90,7 +92,6 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
   try {
     googleFiles.length = 0;
     const googleFolderResponse = event.detail.docs;
-
     for (const file of googleFolderResponse) {
       const file_id = file.id as string;
       const file_name = file.name as string;
@@ -155,7 +156,17 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
       "error",
     );
   }
+  sharedDriveButton.style.visibility = "visible";
+  personalDriveButton.style.visibility = "visible";
+  pickerProgressDiv.style.display = "none";
 };
+
+export function setCancelDriveScan(value: boolean) {
+  cancelDriveScan = value;
+}
+export const onCancelButtonClick = async (e: MouseEvent) => {
+  setCancelDriveScan(true);
+}
 
 export const onSyncButtonClick = async (e: MouseEvent) => {
   e.preventDefault();
@@ -173,7 +184,7 @@ export const onSyncButtonClick = async (e: MouseEvent) => {
 
   syncButton.disabled = true;
   progressBarDiv.style.display = "block";
-  updateProgress(progressFillDiv, 0);
+  updateProgress(progressFillDiv, 0, "");
 
   try {
     // Sync Implementation
@@ -201,7 +212,7 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
 
   compareButton.disabled = true;
   progressBarDiv.style.display = "block";
-  updateProgress(progressFillDiv, 0);
+  updateProgress(progressFillDiv, 0, "");
 
   try {
     function normalizeFileName(name: string) {
@@ -245,7 +256,7 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
       googleFiles.some(driveFile => compareFiles(localFile, driveFile))
     );
 
-    updateProgress(progressFillDiv, 100);
+    updateProgress(progressFillDiv, 100, "");
 
     // Display results
     displayComparisonResults(

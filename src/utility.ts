@@ -1,3 +1,4 @@
+import { uploadNameSpan } from "./dom.js";
 import { onGooglePickerAuth, onGooglePickerPicked } from "./events.js";
 import { INode } from "./types.js";
 
@@ -22,8 +23,16 @@ export function showStatus(
 export function updateProgress(
   progressFillDiv: HTMLDivElement,
   percentage: number,
+  uploadName: string,
 ) {
   progressFillDiv.style.width = `${percentage}%`;
+  if (uploadName.length < 44) {
+    uploadNameSpan.textContent = `${uploadName}`;
+  }
+  else {
+    uploadName = uploadName.substring(0, 44);
+    uploadNameSpan.textContent = `${uploadName}...`
+  }
 }
 
 export function getRelativePath(fullPath: string) {

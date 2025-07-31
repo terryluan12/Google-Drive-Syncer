@@ -37,6 +37,15 @@
         </svg>
         Google Drive Selection
       </h3>
+      <div id="pickerProgress" style="display: none">
+        <div class="progress-bar">
+          <div class="progress-text" id="progressText">UPLOADING <span id="uploadName"></span></div>
+          <div class="progress-fill" id="pickerProgressFill" style="width: 0%"></div>
+        </div>
+        <div class="cancel"><button id="cancelButton">Cancel</button></div>
+      </div>
+
+
       <button id="sharedDriveButton">Select Shared Drive Folder</button>
       <button id="personalDriveButton">Select Personal Drive Folder</button>
       <div id="driveStatus" class="status" style="display: none"></div>

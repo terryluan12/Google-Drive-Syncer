@@ -4,8 +4,11 @@ import {
   compareButton,
   sharedDriveButton,
   personalDriveButton,
+  pickerProgressDiv,
+  pickerProgressFillDiv,
 } from "./dom.js";
-import { getTextHash, normalizeText } from "./utility.js";
+import { getTextHash, normalizeText, updateProgress } from "./utility.js";
+import { cancelDriveScan } from "./events.js";
 
 let gapiInited = false;
 let gisInited = false;
@@ -49,7 +52,9 @@ export async function getAllFilesInDriveFolder(
   sharedId: string | null,
   resultArray: INode[],
 ) {
+
   let res;
+
   if (sharedId) {
     res = await gapi.client.drive.files.list({
       fields: "files(id, name, mimeType, parents, size)",
@@ -70,10 +75,17 @@ export async function getAllFilesInDriveFolder(
     return [];
   }
   for (const file of res.result.files) {
+    if (cancelDriveScan) {
+      return [];
+    }
     const file_id = file.id as string;
     const file_name = file.name as string;
     const file_type = file.mimeType as string;
     let file_hash: any = "None";
+
+    sharedDriveButton.style.visibility = "hidden";
+    personalDriveButton.style.visibility = "hidden";
+    pickerProgressDiv.style.display = "block";
 
     if (!file_type.startsWith("application/vnd.google-apps.")) {
       const downloadResponse = await gapi.client.drive.files.get({
@@ -86,6 +98,12 @@ export async function getAllFilesInDriveFolder(
         console.log(`Drive hash for ${file_name} is: ${file_hash}`);
       }
     }
+    const totalFiles = res.result.files.length;
+    const index = res.result.files.indexOf(file) + 1;
+    const percentage = (index / totalFiles) * 100;
+
+
+    updateProgress(pickerProgressFillDiv, percentage, file_name);
 
     if (file_type !== "application/vnd.google-apps.folder") {
       const file_size = Number(file.size);

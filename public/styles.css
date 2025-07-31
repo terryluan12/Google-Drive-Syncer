@@ -162,9 +162,10 @@ input[type="file"] {
 }
 
 .progress-bar {
+  position: relative;
   width: 100%;
-  height: 6px;
-  background: #e9ecef;
+  height: 30px;
+  background: #000000;
   border-radius: 3px;
   overflow: hidden;
   margin: 10px 0;
@@ -176,7 +177,20 @@ input[type="file"] {
   transition: width 0.3s ease;
 }
 
-@media (max-width: 768px){
+.progress-text {
+  position: absolute;
+  color: white;
+  font-size: small;
+  font-weight: 600;
+  justify-self: center;
+  top: 20%;
+}
+
+.cancel {
+  justify-self: center;
+}
+
+@media (max-width: 768px) {
   body {
     flex-direction: column;
     margin: auto;

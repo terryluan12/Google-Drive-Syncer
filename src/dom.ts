@@ -21,6 +21,7 @@ export const pickerProgressDiv = document.getElementById("pickerProgress") as HT
 export const pickerProgressFillDiv = document.getElementById("pickerProgressFill") as HTMLDivElement;
 export const localProgressDiv = document.getElementById("localProgress") as HTMLDivElement;
 export const localProgressFillDiv = document.getElementById("localProgressFill") as HTMLDivElement;
+export const compareTipDiv = document.getElementById("compareTip") as HTMLDivElement;
 
 // Spans
 export const uploadNameSpanLocal = document.getElementById("uploadNameLocal") as HTMLSpanElement;

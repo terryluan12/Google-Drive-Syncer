@@ -13,7 +13,8 @@ import {
   personalDriveButton,
   pickerProgressDiv,
   localProgressDiv,
-  localProgressFillDiv
+  localProgressFillDiv,
+  compareTipDiv
 } from "./dom.js";
 import type { PickerPickedEvent } from "@googleworkspace/drive-picker-element";
 
@@ -215,7 +216,7 @@ export const onSyncButtonClick = async (e: MouseEvent) => {
 
 export const onCompareButtonClick = async (e: MouseEvent) => {
   e.preventDefault();
-
+  compareTipDiv.style.visibility = "hidden";
   if (localFiles.length === 0 || googleFiles.length === 0) {
     showStatus(
       comparisonResultsDiv,

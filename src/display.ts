@@ -14,7 +14,6 @@ export function displayFileList(
     const sizeDisplay = file.size ? formatFileSize(file.size) : '';
     totalSize += file.size ? file.size : 0;
     fileItem.className = "file-item";
-
     fileItem.textContent = `${file.name} (${sizeDisplay})`;
 
     container.appendChild(fileItem);
@@ -22,14 +21,6 @@ export function displayFileList(
   const sizeTotal = document.createElement("div");
   sizeTotal.textContent = `Total size: ${formatFileSize(totalSize)}`
   container.appendChild(sizeTotal);
-  // if (fileStructure.length > 50) {
-  //   const moreItem = document.createElement("div");
-  //   moreItem.className = "file-item";
-  //   moreItem.textContent = `... and ${fileStructure.length - 50} more files`;
-  //   moreItem.style.fontStyle = "italic";
-  //   moreItem.style.color = "#666";
-  //   container.appendChild(moreItem);
-  // }
 }
 
 

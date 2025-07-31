@@ -161,6 +161,13 @@ input[type="file"] {
   color: #d9ae4c;
 }
 
+.comparison-tip {
+  font-size: x-large;
+  color: #d9ae4c;
+  font-weight: 800;
+  text-align: center;
+}
+
 .progress-bar {
   position: relative;
   width: 100%;

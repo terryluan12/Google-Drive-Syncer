@@ -26,9 +26,10 @@ export function gapiLoad() {
 
 export function gisInit() {
   tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: "CLIENT_ID",
+    client_id:
+      "890105891214-ge58npufu2gj6rnenl47nf8rkd39m013.apps.googleusercontent.com",
     scope: "https://www.googleapis.com/auth/drive.file",
-    callback: () => { },
+    callback: () => {},
   });
   gisInited = true;
   checkBeforeStart();
@@ -78,7 +79,7 @@ export async function getAllFilesInDriveFolder(
     if (!file_type.startsWith("application/vnd.google-apps.")) {
       const downloadResponse = await gapi.client.drive.files.get({
         fileId: file_id,
-        alt: 'media'
+        alt: "media",
       });
       if (file_type !== "application/pdf") {
         const rawText = normalizeText(downloadResponse.body);
@@ -89,7 +90,9 @@ export async function getAllFilesInDriveFolder(
 
     if (file_type !== "application/vnd.google-apps.folder") {
       const file_size = Number(file.size);
-      resultArray.push(INode(file_id, file_name, file_size, file_type, file_hash));
+      resultArray.push(
+        INode(file_id, file_name, file_size, file_type, file_hash),
+      );
     } else {
       await getAllFilesInDriveFolder(token, file_id, sharedId, resultArray);
     }
@@ -149,4 +152,4 @@ export async function uploadFilesToDrive(files: INode[]) {
   }
 }
 
-async function uploadFileToDrive(file: INode) { }
+async function uploadFileToDrive(file: INode) {}

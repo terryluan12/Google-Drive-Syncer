@@ -32,7 +32,7 @@ export function displayComparisonResults(
 ) {
   comparisonResults.style.display = "block";
 
-  renderFileList(common, "common-files-list", "common-count");
+  renderFileList(common, "common-files-list", "common-count", "600");
   renderFileList(onlyLocal, "local-files-list", "local-count", "600");
   renderFileList(onlyDrive, "drive-files-list", "drive-count", "600");
 }
@@ -63,7 +63,7 @@ function renderFileList(
     const batch = files;
     for (const file of batch) {
       const item = document.createElement("div");
-      item.style.cssText = `font-family: monospace; font-size: 12px; padding: 2px 0; overflow-wrap: break-word; font-weight: ${fontWeight};`;
+      item.style.cssText = ` padding: 5px 0; border-bottom: 1px solid #e9ecef; font-family: monospace; font-size: 12px; overflow-wrap: break-word; font-weight: ${fontWeight};`;
       item.textContent = file.name;
       container.appendChild(item);
     }

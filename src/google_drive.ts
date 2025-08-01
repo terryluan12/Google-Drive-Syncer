@@ -132,7 +132,10 @@ export async function getSharedId(folder_id: string) {
       }
     })
     .catch((reason) => {
-      throw Error(`Something went wrong trying to fetch Shared ID: ${reason}`);
+      console.error("Error", reason.body);
+      throw Error(
+        `Something went wrong trying to fetch Shared ID: Error ${reason.status}`,
+      );
     });
 }
 

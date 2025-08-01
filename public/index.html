@@ -24,6 +24,13 @@
         </svg>
         Local Folder Selection
       </h3>
+      <div id="localProgress" style="display: none">
+        <div class="progress-bar">
+          <div class="progress-text" id="localText">UPLOADING <span id="uploadNameLocal"></span></div>
+          <div class="progress-fill" id="localProgressFill" style="width: 0%"></div>
+        </div>
+        <div class="cancel"><button id="cancelButtonLocal">Cancel</button></div>
+      </div>
       <input type="file" id="localPicker" webkitdirectory directory multiple />
       <div id="localStatus" class="status" style="display: none"></div>
       <div id="localFiles" class="file-list" style="display: none"></div>
@@ -37,6 +44,15 @@
         </svg>
         Google Drive Selection
       </h3>
+      <div id="pickerProgress" style="display: none">
+        <div class="progress-bar">
+          <div class="progress-text" id="progressText">UPLOADING <span id="uploadNameDrive"></span></div>
+          <div class="progress-fill" id="pickerProgressFill" style="width: 0%"></div>
+        </div>
+        <div class="cancel"><button id="cancelButtonDrive">Cancel</button></div>
+      </div>
+
+
       <button id="sharedDriveButton">Select Shared Drive Folder</button>
       <button id="personalDriveButton">Select Personal Drive Folder</button>
       <div id="driveStatus" class="status" style="display: none"></div>
@@ -47,14 +63,13 @@
   <div class="container">
     <h1>Comparison & Sync</h1>
     <div class="section">
-      <button id="compareButton" disabled>Compare Files</button>
+      <button id="compareButton" disabled title="Choose a Local and Drive folder to compare">Compare Files</button>
       <button id="syncButton" disabled style="display: none">
         Start Sync
       </button>
       <div class="progress-bar" id="progressBar" style="display: none">
         <div class="progress-fill" id="progressFill" style="width: 0%"></div>
       </div>
-
       <div id="comparisonResults" class="comparison-results" style="display: none;">
         <h4>Comparison Results</h4>
 
@@ -73,9 +88,8 @@
           <div id="drive-files-list" class="file-list"></div>
         </div>
       </div>
-
-
     </div>
+    <div id="compareTip" class="comparison-tip">Choose a Local and Drive folder to compare</div>
   </div>
   </div>
 </body>

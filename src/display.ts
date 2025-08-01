@@ -14,7 +14,6 @@ export function displayFileList(
     const sizeDisplay = file.size ? formatFileSize(file.size) : '';
     totalSize += file.size ? file.size : 0;
     fileItem.className = "file-item";
-
     fileItem.textContent = `${file.name} (${sizeDisplay})`;
 
     container.appendChild(fileItem);
@@ -22,14 +21,6 @@ export function displayFileList(
   const sizeTotal = document.createElement("div");
   sizeTotal.textContent = `Total size: ${formatFileSize(totalSize)}`
   container.appendChild(sizeTotal);
-  // if (fileStructure.length > 50) {
-  //   const moreItem = document.createElement("div");
-  //   moreItem.className = "file-item";
-  //   moreItem.textContent = `... and ${fileStructure.length - 50} more files`;
-  //   moreItem.style.fontStyle = "italic";
-  //   moreItem.style.color = "#666";
-  //   container.appendChild(moreItem);
-  // }
 }
 
 
@@ -41,7 +32,7 @@ export function displayComparisonResults(
 ) {
   comparisonResults.style.display = "block";
 
-  renderFileList(common, "common-files-list", "common-count");
+  renderFileList(common, "common-files-list", "common-count", "600");
   renderFileList(onlyLocal, "local-files-list", "local-count", "600");
   renderFileList(onlyDrive, "drive-files-list", "drive-count", "600");
 }
@@ -72,7 +63,7 @@ function renderFileList(
     const batch = files;
     for (const file of batch) {
       const item = document.createElement("div");
-      item.style.cssText = `font-family: monospace; font-size: 12px; padding: 2px 0; overflow-wrap: break-word; font-weight: ${fontWeight};`;
+      item.style.cssText = ` padding: 5px 0; border-bottom: 1px solid #e9ecef; font-family: monospace; font-size: 12px; overflow-wrap: break-word; font-weight: ${fontWeight};`;
       item.textContent = file.name;
       container.appendChild(item);
     }

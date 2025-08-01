@@ -7,7 +7,6 @@ import {
   driveStatusDiv,
   driveFilesDiv,
   progressBarDiv,
-  progressFillDiv,
   comparisonResultsDiv,
   sharedDriveButton,
   personalDriveButton,

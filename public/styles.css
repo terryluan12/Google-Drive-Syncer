@@ -18,6 +18,7 @@ body {
   padding: 30px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
   min-width: 500px;
+
 }
 
 h1 {
@@ -207,6 +208,7 @@ input[type="file"] {
   .container {
     max-width: 80%;
     min-width: 40%;
+
   }
 
 }

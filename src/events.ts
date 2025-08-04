@@ -47,6 +47,10 @@ export let cancelUpload = false;
 // State
 const localFiles: INode[] = [];
 const googleFiles: INode[] = [];
+
+// Other
+const restrictedExt = [".pdf", ".png", ".jpg", ".jpeg"];
+const allowedExt = [".docx", ".xlsx", ".pptx"];
 let localOnlyFiles: INode[] = [];
 let rootID: string = "";
 
@@ -79,7 +83,8 @@ export const onLocalPickerChange = async () => {
     updateProgress(localProgressFillDiv, percentage, file_name, true);
     index++;
     let hash: any = "None";
-    if (!file.name.toLowerCase().endsWith(".pdf")) {
+    const canHash = !restrictedExt.some(extension => file.name.toLowerCase().endsWith(extension));
+    if (canHash) {
       hash = await getTextHash(fileText);
       console.log(`Local hash for ${file.name} is: ${hash}`)
     }
@@ -280,10 +285,10 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
     }
 
 
-    const extensions = [".docx", ".xlsx", ".pptx"];
+
 
     function isGoogleNativeFile(fileName: string): boolean {
-      return extensions.some(ext => fileName.toLowerCase().endsWith(ext));
+      return allowedExt.some(ext => fileName.toLowerCase().endsWith(ext));
     }
 
     function compareFiles(localFile: any, driveFile: any): boolean {

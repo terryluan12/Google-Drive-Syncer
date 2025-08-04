@@ -78,7 +78,7 @@ export async function getAllFilesInDriveFolder(
   }
   for (const file of res.result.files) {
     if (cancelUpload) {
-      return [];
+      break;
     }
     const file_id = file.id as string;
     const file_name = file.name as string;
@@ -177,7 +177,7 @@ async function getDriveFolder(folderName: string, parentId?: string): Promise<st
     fields: "files(id, name)",
     includeItemsFromAllDrives: true,
     supportsAllDrives: true,
-    orderBy: "createdTime desc", // optional: prefer most recent
+    orderBy: "createdTime desc",
   });
 
   const existingFolders = res.result.files;
@@ -226,7 +226,7 @@ export async function uploadFilesToDrive(files: INode[]) {
   }
 }
 
-async function uploadFileToDrive(file: INode) {
+async function uploadFileToDrive(file: INode) { // Try to add more conversions when we get the chance
   const convertMap: Record<string, string> = {
     ".docx": "application/vnd.google-apps.document",
     ".pptx": "application/vnd.google-apps.presentation",

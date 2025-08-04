@@ -280,7 +280,7 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
     }
 
 
-    const extensions = [".docx", ".xlsx", ".pptx", ".pdf", ".jpg", ".jpeg", ".png"];
+    const extensions = [".docx", ".xlsx", ".pptx"];
 
     function isGoogleNativeFile(fileName: string): boolean {
       return extensions.some(ext => fileName.toLowerCase().endsWith(ext));
@@ -292,9 +292,9 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
       const namesMatch = localName === driveName;
 
       if (isGoogleNativeFile(localFile.name) || isGoogleNativeFile(driveFile.name)) {
-        return namesMatch && localFile.size === driveFile.size;
+        return namesMatch;
       } else {
-        return localFile.size === driveFile.size && localFile.hash === driveFile.hash;
+        return (namesMatch && localFile.size === driveFile.size) || (localFile.size === driveFile.size && localFile.hash === driveFile.hash);
       }
     }
 

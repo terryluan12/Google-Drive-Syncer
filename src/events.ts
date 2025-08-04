@@ -7,7 +7,6 @@ import {
   driveStatusDiv,
   driveFilesDiv,
   progressBarDiv,
-  progressFillDiv,
   comparisonResultsDiv,
   sharedDriveButton,
   personalDriveButton,
@@ -27,6 +26,8 @@ import {
   createPickerElement,
   getTextHash,
   normalizeText,
+  getFolderPath,
+  hideButtons,
 } from "./utility.js";
 
 import { INode } from "./types.js";
@@ -37,6 +38,8 @@ import {
   getAllFilesInDriveFolder,
   getSharedId,
   getRequestToken,
+  uploadFilesToDrive,
+  getDriveFolderPath
 } from "./google_drive.js";
 
 let userToken: string = "";
@@ -44,7 +47,8 @@ export let cancelUpload = false;
 // State
 const localFiles: INode[] = [];
 const googleFiles: INode[] = [];
-const localOnlyFiles: INode[] = [];
+let localOnlyFiles: INode[] = [];
+let rootID: string = "";
 
 export const onLocalPickerChange = async () => {
   if (!localPicker.files || localPicker.files.length === 0) {
@@ -79,7 +83,7 @@ export const onLocalPickerChange = async () => {
       hash = await getTextHash(fileText);
       console.log(`Local hash for ${file.name} is: ${hash}`)
     }
-    localFiles.push(INode(relativePath, file_name, file.size, file.type, hash));
+    localFiles.push(INode(relativePath, file_name, file.size, file.type, hash, "", file));
 
   }
 
@@ -109,6 +113,7 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
   try {
     googleFiles.length = 0;
     const googleFolderResponse = event.detail.docs;
+    rootID = googleFolderResponse[0].id;
     for (const file of googleFolderResponse) {
       const file_id = file.id as string;
       const file_name = file.name as string;
@@ -125,7 +130,7 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
       } else {
         console.log(`Adding file ${file_name} with id ${file_id}`);
         const file_size = Number(file.size);
-        googleFiles.push(INode(file_id, file_name, file_size, file.mimeType, "temp"));
+        googleFiles.push(INode(file_id, file_name, file_size, file.mimeType, "temp", ""));
       }
     }
 
@@ -203,14 +208,49 @@ export const onSyncButtonClick = async (e: MouseEvent) => {
   progressBarDiv.style.display = "block";
 
   try {
-    // Sync Implementation
+    const folderCache = new Map<string, string>();
+
+    for (const file of localOnlyFiles) {
+      const folderPath = getFolderPath(file);
+
+      let folderId: string;
+      if (folderCache.has(folderPath)) {
+        folderId = folderCache.get(folderPath)!;
+      } else {
+        folderId = await getDriveFolderPath(folderPath, rootID);
+        folderCache.set(folderPath, folderId);
+      }
+
+      file.parentId = folderId;
+    }
+
+    await hideButtons([syncButton, compareButton], async () => {
+      await uploadFilesToDrive(localOnlyFiles);
+    });
+    progressBarDiv.style.display = "none";
+    const sharedId = await getSharedId(rootID)
+    googleFiles.length = 0;
+    await getAllFilesInDriveFolder(
+      userToken,
+      rootID,
+      sharedId,
+      googleFiles,
+    );
+
+    sharedDriveButton.style.visibility = "visible";
+    personalDriveButton.style.visibility = "visible";
+    pickerProgressDiv.style.display = "none";
+    showStatus(
+      driveStatusDiv,
+      `Selected ${googleFiles.length} items from Google Drive`,
+      "success",
+    );
+    displayFileList(driveFilesDiv, googleFiles);
+    compareButton.click();
   } catch (error: any) {
     alert(`Sync failed: ${error.message}`);
   } finally {
     syncButton.disabled = false;
-    setTimeout(() => {
-      progressBarDiv.style.display = "none";
-    }, 1000);
   }
 };
 
@@ -230,15 +270,15 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
   progressBarDiv.style.display = "block";
 
   try {
-    function normalizeFileName(name: string) {
+    function normalizeFileName(name: string): string {
       return name
         .normalize("NFC")
         .replace(/\s+/g, " ")
-        .replace(/\u00A0/g, " ")
-        .replace(/\u200B/g, "")
+        .replace(/[\u0000-\u001F\u00A0\u00AD\u200B\u200D]+/g, "")
         .trim()
         .toLowerCase();
     }
+
 
     const extensions = [".docx", ".xlsx", ".pptx"];
 
@@ -254,7 +294,7 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
       if (isGoogleNativeFile(localFile.name) || isGoogleNativeFile(driveFile.name)) {
         return namesMatch;
       } else {
-        return localFile.size === driveFile.size && localFile.hash === driveFile.hash;
+        return (namesMatch && localFile.size === driveFile.size) || (localFile.size === driveFile.size && localFile.hash === driveFile.hash);
       }
     }
 
@@ -266,6 +306,10 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
 
     const onlyLocal = onlySearch(localFiles, googleFiles);
     const onlyDrive = onlySearch(googleFiles, localFiles);
+
+    localOnlyFiles = [];
+    localOnlyFiles.push(...onlyLocal);
+    console.log("LOCAL ROOTS: ", localOnlyFiles);
 
     const common = localFiles.filter(localFile =>
       googleFiles.some(driveFile => compareFiles(localFile, driveFile))
@@ -292,7 +336,7 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
     compareButton.disabled = false;
     setTimeout(() => {
       progressBarDiv.style.display = "none";
-    }, 1000);
+    }, 500);
   }
 };
 

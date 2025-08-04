@@ -26,3 +26,4 @@ export const compareTipDiv = document.getElementById("compareTip") as HTMLDivEle
 // Spans
 export const uploadNameSpanLocal = document.getElementById("uploadNameLocal") as HTMLSpanElement;
 export const uploadNameSpanDrive = document.getElementById("uploadNameDrive") as HTMLSpanElement;
+export const syncNameSpan = document.getElementById("progressName") as HTMLSpanElement;

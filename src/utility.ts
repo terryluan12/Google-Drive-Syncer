@@ -1,4 +1,4 @@
-import { uploadNameSpanDrive, uploadNameSpanLocal } from "./dom.js";
+import { uploadNameSpanDrive, uploadNameSpanLocal, syncNameSpan } from "./dom.js";
 import { onGooglePickerAuth, onGooglePickerPicked } from "./events.js";
 import { INode } from "./types.js";
 
@@ -33,6 +33,7 @@ export function updateProgress(
     }
     else {
       uploadNameSpanDrive.textContent = `${uploadName}`;
+      syncNameSpan.textContent = `${uploadName}`
     }
   }
   else {
@@ -42,6 +43,7 @@ export function updateProgress(
     }
     else {
       uploadNameSpanDrive.textContent = `${uploadName}...`;
+      syncNameSpan.textContent = `${uploadName}`
     }
   }
 }
@@ -115,4 +117,21 @@ export function createPickerElement(
 
   drivePicker.appendChild(docsView);
   document.body.appendChild(drivePicker);
+}
+
+export function getFolderPath(file: INode): string {
+
+  const parts = file.id.split("/");
+
+  parts.pop();
+  return parts.join("/");
+}
+
+export async function hideButtons(buttons: HTMLElement[], task: () => Promise<void>) {
+  buttons.forEach(btn => btn.style.visibility = "hidden");
+  try {
+    await task();
+  } finally {
+    buttons.forEach(btn => btn.style.visibility = "visible");
+  }
 }

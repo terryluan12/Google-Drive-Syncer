@@ -14,7 +14,13 @@ export function displayFileList(
     const sizeDisplay = file.size ? formatFileSize(file.size) : '';
     totalSize += file.size ? file.size : 0;
     fileItem.className = "file-item";
-    fileItem.textContent = `${file.name} (${sizeDisplay})`;
+    if (file.name.length > 70) {
+      fileItem.textContent = `${file.name.substring(0, 70)}... (${sizeDisplay})`;
+    }
+    else {
+      fileItem.textContent = `${file.name} (${sizeDisplay})`;
+    }
+
 
     container.appendChild(fileItem);
   });

@@ -31,7 +31,6 @@ export function gapiLoad() {
 
 export function gisInit() {
   tokenClient = google.accounts.oauth2.initTokenClient({
-    // change client_id to your oauth client_id for drive picker to work
     client_id: "CLIENT_ID",
     scope: "https://www.googleapis.com/auth/drive",
     callback: () => { },

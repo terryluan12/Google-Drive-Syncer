@@ -7,8 +7,6 @@
   <title>OMCI Drive Syncer</title>
   <script async defer type="module" src="dist/index.js"></script>
   <script async defer type="module" src="dist/loadScripts.js"></script>
-  <!-- below script runs the Google Picker APi, allowing
-  users to select/upload Google Drive files-->
   <script defer src="https://unpkg.com/@googleworkspace/drive-picker-element@0/dist/index.iife.min.js"></script>
   <link rel="icon" href="favicon.ico" />
   <link rel="stylesheet" href="styles.css" />
@@ -26,13 +24,13 @@
         </svg>
         Local Folder Selection
       </h3>
-      <xdiv id="localProgress" style="display: none">
+      <div id="localProgress" style="display: none">
         <div class="progress-bar">
           <div class="progress-text" id="localText">UPLOADING <span id="uploadNameLocal"></span></div>
           <div class="progress-fill" id="localProgressFill" style="width: 0%"></div>
         </div>
         <div class="cancel"><button id="cancelButtonLocal">Cancel</button></div>
-      </xdiv>
+      </div>
       <input type="file" id="localPicker" webkitdirectory directory multiple />
       <div id="localStatus" class="status" style="display: none"></div>
       <div id="localFiles" class="file-list" style="display: none"></div>

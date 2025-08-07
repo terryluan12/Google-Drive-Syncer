@@ -15,6 +15,7 @@ import {
   localProgressFillDiv,
   compareTipDiv,
   syncModalDiv,
+  syncText,
 } from "./dom.js";
 import type { PickerPickedEvent } from "@googleworkspace/drive-picker-element";
 
@@ -237,6 +238,7 @@ export const onSyncButtonClick = async (e: MouseEvent) => {
     progressBarDiv.style.display = "none";
     const sharedId = await getSharedId(rootID)
     googleFiles.length = 0;
+    syncText.textContent = "Almost there... Please wait while we compare your newly synced files";
     await getAllFilesInDriveFolder(
       userToken,
       rootID,
@@ -260,6 +262,7 @@ export const onSyncButtonClick = async (e: MouseEvent) => {
     syncButton.disabled = false;
   }
   syncModalDiv.style.visibility = "hidden";
+  syncText.textContent = "Please wait while your files are being synchronized";
 };
 
 export const onCompareButtonClick = async (e: MouseEvent) => {

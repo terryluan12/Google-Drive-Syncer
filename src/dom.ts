@@ -28,3 +28,6 @@ export const syncModalDiv = document.getElementById("syncModal") as HTMLDivEleme
 export const uploadNameSpanLocal = document.getElementById("uploadNameLocal") as HTMLSpanElement;
 export const uploadNameSpanDrive = document.getElementById("uploadNameDrive") as HTMLSpanElement;
 export const syncNameSpan = document.getElementById("progressName") as HTMLSpanElement;
+
+// Paragraphs
+export const syncText = document.getElementById("syncText") as HTMLParagraphElement;

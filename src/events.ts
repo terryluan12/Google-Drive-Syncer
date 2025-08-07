@@ -13,7 +13,8 @@ import {
   pickerProgressDiv,
   localProgressDiv,
   localProgressFillDiv,
-  compareTipDiv
+  compareTipDiv,
+  syncModalDiv,
 } from "./dom.js";
 import type { PickerPickedEvent } from "@googleworkspace/drive-picker-element";
 
@@ -211,6 +212,7 @@ export const onSyncButtonClick = async (e: MouseEvent) => {
 
   syncButton.disabled = true;
   progressBarDiv.style.display = "block";
+  syncModalDiv.style.visibility = "visible";
 
   try {
     const folderCache = new Map<string, string>();
@@ -257,6 +259,7 @@ export const onSyncButtonClick = async (e: MouseEvent) => {
   } finally {
     syncButton.disabled = false;
   }
+  syncModalDiv.style.visibility = "hidden";
 };
 
 export const onCompareButtonClick = async (e: MouseEvent) => {

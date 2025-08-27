@@ -6,6 +6,8 @@ import {
   personalDriveButton,
   pickerProgressDiv,
   pickerProgressFillDiv,
+  progressBarDiv,
+  progressFillDiv
 } from "./dom.js";
 import { getTextHash, normalizeText, updateProgress } from "./utility.js";
 import { cancelUpload } from "./events.js";
@@ -31,7 +33,7 @@ export function gisInit() {
   tokenClient = google.accounts.oauth2.initTokenClient({
     client_id:
       "890105891214-ge58npufu2gj6rnenl47nf8rkd39m013.apps.googleusercontent.com",
-    scope: "https://www.googleapis.com/auth/drive.file",
+    scope: "https://www.googleapis.com/auth/drive",
     callback: () => {},
   });
   gisInited = true;
@@ -47,6 +49,7 @@ function checkBeforeStart() {
   }
 }
 
+// Navigate through drive folder and retrieve all folders/files + descendants
 export async function getAllFilesInDriveFolder(
   token: string,
   parentFolderId: string,
@@ -76,7 +79,7 @@ export async function getAllFilesInDriveFolder(
   }
   for (const file of res.result.files) {
     if (cancelUpload) {
-      return [];
+      break;
     }
     const file_id = file.id as string;
     const file_name = file.name as string;
@@ -87,6 +90,7 @@ export async function getAllFilesInDriveFolder(
     personalDriveButton.style.visibility = "hidden";
     pickerProgressDiv.style.display = "block";
 
+    // Hash all files that are not native to google or PDFs
     if (!file_type.startsWith("application/vnd.google-apps.")) {
       const downloadResponse = await gapi.client.drive.files.get({
         fileId: file_id,
@@ -106,9 +110,7 @@ export async function getAllFilesInDriveFolder(
 
     if (file_type !== "application/vnd.google-apps.folder") {
       const file_size = Number(file.size);
-      resultArray.push(
-        INode(file_id, file_name, file_size, file_type, file_hash),
-      );
+      resultArray.push(INode(file_id, file_name, file_size, file_type, file_hash, ""));
     } else {
       await getAllFilesInDriveFolder(token, file_id, sharedId, resultArray);
     }
@@ -161,10 +163,117 @@ export async function getRequestToken(): Promise<string> {
   });
 }
 
+async function getDriveFolder(folderName: string, parentId?: string): Promise<string> {
+  const safeName = folderName.replace(/'/g, "\\'");
+
+  const qParts = [
+    `name = '${safeName}'`,
+    `mimeType = 'application/vnd.google-apps.folder'`,
+    parentId ? `'${parentId}' in parents` : undefined,
+  ].filter(Boolean);
+
+  const res = await gapi.client.drive.files.list({
+    q: qParts.join(" and "),
+    fields: "files(id, name)",
+    includeItemsFromAllDrives: true,
+    supportsAllDrives: true,
+    orderBy: "createdTime desc",
+  });
+
+  const existingFolders = res.result.files;
+  if (existingFolders && existingFolders.length > 0) {
+    return existingFolders[0].id!;
+  }
+
+  const folderMetadata = {
+    name: folderName,
+    mimeType: "application/vnd.google-apps.folder",
+    parents: parentId ? [parentId] : [],
+  };
+
+  const createRes = await gapi.client.drive.files.create({
+    resource: folderMetadata,
+    fields: "id",
+    supportsAllDrives: true,
+  });
+
+  return createRes.result.id!;
+}
+
+
+export async function getDriveFolderPath(folderPath: string, rootDriveFolderId: string): Promise<string> {
+  const parts = folderPath.split("/").filter(Boolean);
+  let currentParentId = rootDriveFolderId;
+
+  for (const part of parts) {
+    currentParentId = await getDriveFolder(part, currentParentId);
+  }
+
+  return currentParentId;
+}
+
 export async function uploadFilesToDrive(files: INode[]) {
+  const totalFiles = files.length
   for (const file of files) {
-    uploadFileToDrive(file);
+
+    progressBarDiv.style.display = "block";
+    const index = files.indexOf(file);
+    const percentage = (index / totalFiles) * 100;
+
+
+    updateProgress(progressFillDiv, percentage, file.name, false);
+    await uploadFileToDrive(file);
   }
 }
 
-async function uploadFileToDrive(file: INode) {}
+async function uploadFileToDrive(file: INode) { // Try to add more conversions when we get the chance
+  const convertMap: Record<string, string> = {
+    ".docx": "application/vnd.google-apps.document",
+    ".pptx": "application/vnd.google-apps.presentation",
+    ".xlsx": "application/vnd.google-apps.spreadsheet",
+    ".csv": "application/vnd.google-apps.spreadsheet",
+  };
+
+  const ext = Object.keys(convertMap).find(ext =>
+    file.name.toLowerCase().endsWith(ext)
+  );
+
+  const convertMimeType = ext ? convertMap[ext] : null;
+
+  const metadata: any = {
+    name: file.name,
+    parents: [file.parentId],
+    ...(convertMimeType && { mimeType: convertMimeType }),
+  };
+
+  const form = new FormData();
+  form.append(
+    "metadata",
+    new Blob([JSON.stringify(metadata)], { type: "application/json" })
+  );
+
+  if (file.fileContent) {
+    form.append("file", file.fileContent);
+  } else {
+    console.warn("No fileContent to upload for", file.name);
+    return;
+  }
+
+  const accessToken = gapi.auth.getToken().access_token;
+  const url = `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true`;
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: form,
+  });
+
+  const response = await res.json();
+  console.log("Uploaded:", response);
+  return response;
+}
+
+
+

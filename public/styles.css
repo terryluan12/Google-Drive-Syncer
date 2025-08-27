@@ -18,6 +18,7 @@ body {
   padding: 30px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
   min-width: 500px;
+
 }
 
 h1 {
@@ -75,6 +76,51 @@ button {
 button:hover {
   transform: translateY(-2px);
   box-shadow: 0 5px 15px #d9af4cd4;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(135deg, #d9af4c 0%, black 150%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.modal-content {
+  background-color: black;
+  border: 2px solid #d9ae4c;
+  color: #d9ae4c;
+  padding: 2rem 3rem;
+  border-radius: 8px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  max-width: 90%;
+  width: 400px;
+}
+
+.spinner {
+  border: 4px solid rgba(217, 174, 76, 0.3);
+  border-top: 4px solid #d9ae4c;
+  border-radius: 100%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 1rem auto;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 button:disabled {
@@ -207,6 +253,7 @@ input[type="file"] {
   .container {
     max-width: 80%;
     min-width: 40%;
+
   }
 
 }

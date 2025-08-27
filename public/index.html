@@ -46,7 +46,7 @@
       </h3>
       <div id="pickerProgress" style="display: none">
         <div class="progress-bar">
-          <div class="progress-text" id="progressText">UPLOADING <span id="uploadNameDrive"></span></div>
+          <div class="progress-text" id="uploadProgressText">UPLOADING <span id="uploadNameDrive"></span></div>
           <div class="progress-fill" id="pickerProgressFill" style="width: 0%"></div>
         </div>
         <div class="cancel"><button id="cancelButtonDrive">Cancel</button></div>
@@ -68,6 +68,8 @@
         Start Sync
       </button>
       <div class="progress-bar" id="progressBar" style="display: none">
+        <div class="progress-text" id="syncProgressText">SYNCING <span id="progressName"></span>
+        </div>
         <div class="progress-fill" id="progressFill" style="width: 0%"></div>
       </div>
       <div id="comparisonResults" class="comparison-results" style="display: none;">
@@ -92,6 +94,14 @@
     <div id="compareTip" class="comparison-tip">Choose a Local and Drive folder to compare</div>
   </div>
   </div>
+  <div id="syncModal" class="modal-overlay" style="visibility: hidden">
+    <div class=" modal-content">
+      <h2>Syncing in Progress...</h2>
+      <p id="syncText">Please wait while your files are being synchronized</p>
+      <div class="spinner"></div>
+    </div>
 </body>
+</div>
+
 
 </html>

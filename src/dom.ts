@@ -22,7 +22,12 @@ export const pickerProgressFillDiv = document.getElementById("pickerProgressFill
 export const localProgressDiv = document.getElementById("localProgress") as HTMLDivElement;
 export const localProgressFillDiv = document.getElementById("localProgressFill") as HTMLDivElement;
 export const compareTipDiv = document.getElementById("compareTip") as HTMLDivElement;
+export const syncModalDiv = document.getElementById("syncModal") as HTMLDivElement;
 
 // Spans
 export const uploadNameSpanLocal = document.getElementById("uploadNameLocal") as HTMLSpanElement;
 export const uploadNameSpanDrive = document.getElementById("uploadNameDrive") as HTMLSpanElement;
+export const syncNameSpan = document.getElementById("progressName") as HTMLSpanElement;
+
+// Paragraphs
+export const syncText = document.getElementById("syncText") as HTMLParagraphElement;

@@ -88,7 +88,6 @@ export const onLocalPickerChange = async () => {
     const canHash = !restrictedExt.some(extension => file.name.toLowerCase().endsWith(extension));
     if (canHash) { // Hash content of hashable files from hash list
       hash = await getTextHash(fileText);
-      console.log(`Local hash for ${file.name} is: ${hash}`);
     }
     localFiles.push(INode(relativePath, file_name, file.size, file.type, hash, "", file));
 
@@ -106,12 +105,8 @@ export const onLocalPickerChange = async () => {
 };
 
 export const onGooglePickerAuth = (event: any) => {
-  console.log("Authenticated event:", event);
-
-  // If token is included in the event detail
   if (event.detail && event.detail.token) {
     userToken = event.detail.token;
-    console.log("Access token:", userToken);
   }
 };
 
@@ -123,11 +118,9 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
     for (const file of googleFolderResponse) {
       const file_id = file.id as string;
       const file_name = file.name as string;
-      console.log("file name is ", file_name, " and file_id is ", file_id);
       const sharedId = await getSharedId(file_id);
 
       if (file.mimeType === "application/vnd.google-apps.folder") {
-        console.log(`Adding folder ${file_name} with id ${file_id}`);
         await getAllFilesInDriveFolder(
           userToken,
           file.id,
@@ -135,7 +128,6 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
           googleFiles,
         );
       } else {
-        console.log(`Adding file ${file_name} with id ${file_id}`);
         const file_size = Number(file.size);
         googleFiles.push(INode(file_id, file_name, file_size, file.mimeType, "temp", ""));
       }
@@ -165,8 +157,6 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
 
       if (extension) {
         file.name += extension;
-
-        console.log(`CHANGING TO ${extension}`);
       }
     });
 

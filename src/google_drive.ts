@@ -99,7 +99,6 @@ export async function getAllFilesInDriveFolder(
       if (file_type !== "application/pdf") {
         const rawText = normalizeText(downloadResponse.body);
         file_hash = await getTextHash(rawText);
-        console.log(`Drive hash for ${file_name} is: ${file_hash}`);
       }
     }
     const totalFiles = res.result.files.length;
@@ -154,9 +153,6 @@ export async function getRequestToken(): Promise<string> {
         reject(response);
         return;
       }
-      console.log(
-        `gapi.client access token is ${JSON.stringify(gapi.client.getToken())}`,
-      );
       resolve(response.access_token);
     };
     tokenClient!.requestAccessToken({ prompt: "consent" });

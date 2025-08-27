@@ -14,7 +14,7 @@ import {
   pickerProgressDiv,
   localProgressDiv,
   localProgressFillDiv,
-  compareTipDiv
+  compareTipDiv,
 } from "./dom.js";
 import type { PickerPickedEvent } from "@googleworkspace/drive-picker-element";
 
@@ -77,10 +77,9 @@ export const onLocalPickerChange = async () => {
     let hash: any = "None";
     if (!file.name.toLowerCase().endsWith(".pdf")) {
       hash = await getTextHash(fileText);
-      console.log(`Local hash for ${file.name} is: ${hash}`)
+      console.log(`Local hash for ${file.name} is: ${hash}`);
     }
     localFiles.push(INode(relativePath, file_name, file.size, file.type, hash));
-
   }
 
   showStatus(
@@ -92,7 +91,6 @@ export const onLocalPickerChange = async () => {
   localProgressDiv.style.display = "none";
   displayFileList(localFilesDiv, localFiles);
   updateCompareButtonState(compareButton, localFiles, googleFiles);
-
 };
 
 export const onGooglePickerAuth = (event: any) => {
@@ -112,6 +110,7 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
     for (const file of googleFolderResponse) {
       const file_id = file.id as string;
       const file_name = file.name as string;
+      console.log("file name is ", file_name, " and file_id is ", file_id);
       const sharedId = await getSharedId(file_id);
 
       if (file.mimeType === "application/vnd.google-apps.folder") {
@@ -125,7 +124,9 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
       } else {
         console.log(`Adding file ${file_name} with id ${file_id}`);
         const file_size = Number(file.size);
-        googleFiles.push(INode(file_id, file_name, file_size, file.mimeType, "temp"));
+        googleFiles.push(
+          INode(file_id, file_name, file_size, file.mimeType, "temp"),
+        );
       }
     }
 
@@ -149,7 +150,6 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
     };
 
     googleFiles.forEach((file) => {
-
       const extension = mimeCompare[file.fileType];
 
       if (extension) {
@@ -183,7 +183,7 @@ export function setCancelUpload(value: boolean) {
 }
 export const onCancelButtonClick = async (e: MouseEvent) => {
   setCancelUpload(true);
-}
+};
 
 export const onSyncButtonClick = async (e: MouseEvent) => {
   e.preventDefault();
@@ -243,7 +243,7 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
     const extensions = [".docx", ".xlsx", ".pptx"];
 
     function isGoogleNativeFile(fileName: string): boolean {
-      return extensions.some(ext => fileName.toLowerCase().endsWith(ext));
+      return extensions.some((ext) => fileName.toLowerCase().endsWith(ext));
     }
 
     function compareFiles(localFile: any, driveFile: any): boolean {
@@ -251,26 +251,31 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
       const driveName = normalizeFileName(driveFile.name);
       const namesMatch = localName === driveName;
 
-      if (isGoogleNativeFile(localFile.name) || isGoogleNativeFile(driveFile.name)) {
+      if (
+        isGoogleNativeFile(localFile.name) ||
+        isGoogleNativeFile(driveFile.name)
+      ) {
         return namesMatch;
       } else {
-        return localFile.size === driveFile.size && localFile.hash === driveFile.hash;
+        return (
+          localFile.size === driveFile.size && localFile.hash === driveFile.hash
+        );
       }
     }
 
     function onlySearch(firstList: any[], secondList: any[]): any[] {
-      return firstList.filter(firstItem =>
-        !secondList.some(secondItem => compareFiles(firstItem, secondItem))
+      return firstList.filter(
+        (firstItem) =>
+          !secondList.some((secondItem) => compareFiles(firstItem, secondItem)),
       );
     }
 
     const onlyLocal = onlySearch(localFiles, googleFiles);
     const onlyDrive = onlySearch(googleFiles, localFiles);
 
-    const common = localFiles.filter(localFile =>
-      googleFiles.some(driveFile => compareFiles(localFile, driveFile))
+    const common = localFiles.filter((localFile) =>
+      googleFiles.some((driveFile) => compareFiles(localFile, driveFile)),
     );
-
 
     // Display results
     displayComparisonResults(
@@ -298,5 +303,5 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
 
 export const onPickerButtonClick = async (isShared: boolean) => {
   const requestAccessToken = await getRequestToken();
-  createPickerElement(isShared, requestAccessToken);
+  await createPickerElement(isShared, requestAccessToken);
 };

@@ -30,17 +30,14 @@ export function updateProgress(
   if (uploadName.length < 44) {
     if (isLocal) {
       uploadNameSpanLocal.textContent = `${uploadName}`;
-    }
-    else {
+    } else {
       uploadNameSpanDrive.textContent = `${uploadName}`;
     }
-  }
-  else {
+  } else {
     uploadName = uploadName.substring(0, 44);
     if (isLocal) {
       uploadNameSpanLocal.textContent = `${uploadName}...`;
-    }
-    else {
+    } else {
       uploadNameSpanDrive.textContent = `${uploadName}...`;
     }
   }
@@ -59,21 +56,28 @@ export function getFileName(fullPath: string): string {
   return parts.at(-1) as string;
 }
 
-export async function getFileHash(file: File | Blob, byteCount = file.size): Promise<string> {
+export async function getFileHash(
+  file: File | Blob,
+  byteCount = file.size,
+): Promise<string> {
   const slice = file.slice(0, byteCount);
   const buffer = await slice.arrayBuffer();
   const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
   const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export async function getTextHash(text: string, charCount = text.length): Promise<string> { // Change char count for performance
+export async function getTextHash(
+  text: string,
+  charCount = text.length,
+): Promise<string> {
+  // Change char count for performance
   const partial = text.slice(0, charCount);
   const encoder = new TextEncoder();
   const data = encoder.encode(partial);
   const hashBuffer = await crypto.subtle.digest("SHA-256", data);
   const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export function updateCompareButtonState(
@@ -86,7 +90,6 @@ export function updateCompareButtonState(
   checkButton.disabled = !(hasLocalFiles && hasDriveFiles);
 }
 
-
 export function normalizeText(text: string): string {
   return text
     .normalize("NFC")
@@ -97,7 +100,7 @@ export function normalizeText(text: string): string {
     .trim()
     .toLowerCase();
 }
-export function createPickerElement(
+export async function createPickerElement(
   isShared: boolean,
   requestAccessToken: string,
 ) {

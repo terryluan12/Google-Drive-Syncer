@@ -53,7 +53,6 @@ export async function getAllFilesInDriveFolder(
   sharedId: string | null,
   resultArray: INode[],
 ) {
-
   let res;
 
   if (sharedId) {
@@ -103,7 +102,6 @@ export async function getAllFilesInDriveFolder(
     const index = res.result.files.indexOf(file) + 1;
     const percentage = (index / totalFiles) * 100;
 
-
     updateProgress(pickerProgressFillDiv, percentage, file_name, false);
 
     if (file_type !== "application/vnd.google-apps.folder") {
@@ -125,11 +123,7 @@ export async function getSharedId(folder_id: string) {
       fields: "id,name,driveId",
     })
     .then((response) => {
-      if (!response.result.driveId) {
-        return null;
-      } else {
-        return response.result.driveId;
-      }
+      return response.result.driveId || null;
     })
     .catch((reason) => {
       console.error("Error", reason.body);

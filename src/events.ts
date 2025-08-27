@@ -70,7 +70,7 @@ export const onLocalPickerChange = async () => {
   localProgressDiv.style.display = "block";
   setCancelUpload(false);
   let index = 1;
-  // Process files and build structure
+  // Process local files and build structure
   for (const file of localPicker.files) {
     if (cancelUpload) {
       break;
@@ -86,7 +86,7 @@ export const onLocalPickerChange = async () => {
     index++;
     let hash: any = "None";
     const canHash = !restrictedExt.some(extension => file.name.toLowerCase().endsWith(extension));
-    if (canHash) {
+    if (canHash) { // Hash content of hashable files from hash list
       hash = await getTextHash(fileText);
       console.log(`Local hash for ${file.name} is: ${hash}`)
     }
@@ -215,6 +215,7 @@ export const onSyncButtonClick = async (e: MouseEvent) => {
   progressBarDiv.style.display = "block";
   syncModalDiv.style.visibility = "visible";
 
+  // Cache folder to avoid creation of the same folder multiple times, upload file to respective folder if it only exists locally.
   try {
     const folderCache = new Map<string, string>();
 
@@ -265,6 +266,7 @@ export const onSyncButtonClick = async (e: MouseEvent) => {
   syncText.textContent = "Please wait while your files are being synchronized";
 };
 
+// Handle comparison between local and drive files
 export const onCompareButtonClick = async (e: MouseEvent) => {
   e.preventDefault();
   compareTipDiv.style.visibility = "hidden";
@@ -290,9 +292,6 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
         .toLowerCase();
     }
 
-
-
-
     function isGoogleNativeFile(fileName: string): boolean {
       return allowedExt.some(ext => fileName.toLowerCase().endsWith(ext));
     }
@@ -302,6 +301,7 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
       const driveName = normalizeFileName(driveFile.name);
       const namesMatch = localName === driveName;
 
+      // Compare only by name if file is native to google, otherwise use hash, size, and name
       if (isGoogleNativeFile(localFile.name) || isGoogleNativeFile(driveFile.name)) {
         return namesMatch;
       } else {
@@ -309,6 +309,7 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
       }
     }
 
+    // Search whether a file exists only locally or on drive
     function onlySearch(firstList: any[], secondList: any[]): any[] {
       return firstList.filter(firstItem =>
         !secondList.some(secondItem => compareFiles(firstItem, secondItem))

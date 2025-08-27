@@ -48,6 +48,7 @@ function checkBeforeStart() {
   }
 }
 
+// Navigate through drive folder and retrieve all folders/files + descendants
 export async function getAllFilesInDriveFolder(
   token: string,
   parentFolderId: string,
@@ -89,6 +90,7 @@ export async function getAllFilesInDriveFolder(
     personalDriveButton.style.visibility = "hidden";
     pickerProgressDiv.style.display = "block";
 
+    // Hash all files that are not native to google or PDFs
     if (!file_type.startsWith("application/vnd.google-apps.")) {
       const downloadResponse = await gapi.client.drive.files.get({
         fileId: file_id,

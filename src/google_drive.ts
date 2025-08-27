@@ -7,7 +7,7 @@ import {
   pickerProgressDiv,
   pickerProgressFillDiv,
   progressBarDiv,
-  progressFillDiv
+  progressFillDiv,
 } from "./dom.js";
 import { getTextHash, normalizeText, updateProgress } from "./utility.js";
 import { cancelUpload } from "./events.js";
@@ -109,7 +109,9 @@ export async function getAllFilesInDriveFolder(
 
     if (file_type !== "application/vnd.google-apps.folder") {
       const file_size = Number(file.size);
-      resultArray.push(INode(file_id, file_name, file_size, file_type, file_hash, ""));
+      resultArray.push(
+        INode(file_id, file_name, file_size, file_type, file_hash, ""),
+      );
     } else {
       await getAllFilesInDriveFolder(token, file_id, sharedId, resultArray);
     }
@@ -159,7 +161,10 @@ export async function getRequestToken(): Promise<string> {
   });
 }
 
-async function getDriveFolder(folderName: string, parentId?: string): Promise<string> {
+async function getDriveFolder(
+  folderName: string,
+  parentId?: string,
+): Promise<string> {
   const safeName = folderName.replace(/'/g, "\\'");
 
   const qParts = [
@@ -196,8 +201,10 @@ async function getDriveFolder(folderName: string, parentId?: string): Promise<st
   return createRes.result.id!;
 }
 
-
-export async function getDriveFolderPath(folderPath: string, rootDriveFolderId: string): Promise<string> {
+export async function getDriveFolderPath(
+  folderPath: string,
+  rootDriveFolderId: string,
+): Promise<string> {
   const parts = folderPath.split("/").filter(Boolean);
   let currentParentId = rootDriveFolderId;
 
@@ -209,20 +216,19 @@ export async function getDriveFolderPath(folderPath: string, rootDriveFolderId: 
 }
 
 export async function uploadFilesToDrive(files: INode[]) {
-  const totalFiles = files.length
+  const totalFiles = files.length;
   for (const file of files) {
-
     progressBarDiv.style.display = "block";
     const index = files.indexOf(file);
     const percentage = (index / totalFiles) * 100;
-
 
     updateProgress(progressFillDiv, percentage, file.name, false);
     await uploadFileToDrive(file);
   }
 }
 
-async function uploadFileToDrive(file: INode) { // Try to add more conversions when we get the chance
+async function uploadFileToDrive(file: INode) {
+  // Try to add more conversions when we get the chance
   const convertMap: Record<string, string> = {
     ".docx": "application/vnd.google-apps.document",
     ".pptx": "application/vnd.google-apps.presentation",
@@ -230,8 +236,8 @@ async function uploadFileToDrive(file: INode) { // Try to add more conversions w
     ".csv": "application/vnd.google-apps.spreadsheet",
   };
 
-  const ext = Object.keys(convertMap).find(ext =>
-    file.name.toLowerCase().endsWith(ext)
+  const ext = Object.keys(convertMap).find((ext) =>
+    file.name.toLowerCase().endsWith(ext),
   );
 
   const convertMimeType = ext ? convertMap[ext] : null;
@@ -245,7 +251,7 @@ async function uploadFileToDrive(file: INode) { // Try to add more conversions w
   const form = new FormData();
   form.append(
     "metadata",
-    new Blob([JSON.stringify(metadata)], { type: "application/json" })
+    new Blob([JSON.stringify(metadata)], { type: "application/json" }),
   );
 
   if (file.fileContent) {
@@ -270,6 +276,3 @@ async function uploadFileToDrive(file: INode) { // Try to add more conversions w
   console.log("Uploaded:", response);
   return response;
 }
-
-
-

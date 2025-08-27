@@ -11,24 +11,21 @@ export function displayFileList(
   fileStructure.forEach((file: INode) => {
     // Limit display to first 50 files
     const fileItem = document.createElement("div");
-    const sizeDisplay = file.size ? formatFileSize(file.size) : '';
+    const sizeDisplay = file.size ? formatFileSize(file.size) : "";
     totalSize += file.size ? file.size : 0;
     fileItem.className = "file-item";
     if (file.name.length > 70) {
       fileItem.textContent = `${file.name.substring(0, 70)}... (${sizeDisplay})`;
-    }
-    else {
+    } else {
       fileItem.textContent = `${file.name} (${sizeDisplay})`;
     }
-
 
     container.appendChild(fileItem);
   });
   const sizeTotal = document.createElement("div");
-  sizeTotal.textContent = `Total size: ${formatFileSize(totalSize)}`
+  sizeTotal.textContent = `Total size: ${formatFileSize(totalSize)}`;
   container.appendChild(sizeTotal);
 }
-
 
 export function displayComparisonResults(
   comparisonResults: HTMLDivElement,
@@ -47,13 +44,12 @@ function renderFileList(
   files: INode[],
   containerId: string,
   countId: string,
-  fontWeight: string = "normal"
+  fontWeight: string = "normal",
 ) {
   let currentIndex = 0;
 
   const container = document.getElementById(containerId)!;
   const countSpan = document.getElementById(countId)!;
-
 
   container.innerHTML = "";
   countSpan.textContent = files.length.toString();
@@ -76,4 +72,3 @@ function renderFileList(
   };
   renderBatch();
 }
-

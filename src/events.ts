@@ -41,7 +41,7 @@ import {
   getSharedId,
   getRequestToken,
   uploadFilesToDrive,
-  getDriveFolderPath
+  getDriveFolderPath,
 } from "./google_drive.js";
 
 let userToken: string = "";
@@ -85,12 +85,16 @@ export const onLocalPickerChange = async () => {
     updateProgress(localProgressFillDiv, percentage, file_name, true);
     index++;
     let hash: any = "None";
-    const canHash = !restrictedExt.some(extension => file.name.toLowerCase().endsWith(extension));
-    if (canHash) { // Hash content of hashable files from hash list
+    const canHash = !restrictedExt.some((extension) =>
+      file.name.toLowerCase().endsWith(extension),
+    );
+    if (canHash) {
+      // Hash content of hashable files from hash list
       hash = await getTextHash(fileText);
     }
-    localFiles.push(INode(relativePath, file_name, file.size, file.type, hash, "", file));
-
+    localFiles.push(
+      INode(relativePath, file_name, file.size, file.type, hash, "", file),
+    );
   }
 
   showStatus(
@@ -129,7 +133,9 @@ export const onGooglePickerPicked = async (event: PickerPickedEvent) => {
         );
       } else {
         const file_size = Number(file.size);
-        googleFiles.push(INode(file_id, file_name, file_size, file.mimeType, "temp", ""));
+        googleFiles.push(
+          INode(file_id, file_name, file_size, file.mimeType, "temp", ""),
+        );
       }
     }
 
@@ -226,15 +232,11 @@ export const onSyncButtonClick = async (e: MouseEvent) => {
       await uploadFilesToDrive(localOnlyFiles);
     });
     progressBarDiv.style.display = "none";
-    const sharedId = await getSharedId(rootID)
+    const sharedId = await getSharedId(rootID);
     googleFiles.length = 0;
-    syncText.textContent = "Almost there... Please wait while we compare your newly synced files";
-    await getAllFilesInDriveFolder(
-      userToken,
-      rootID,
-      sharedId,
-      googleFiles,
-    );
+    syncText.textContent =
+      "Almost there... Please wait while we compare your newly synced files";
+    await getAllFilesInDriveFolder(userToken, rootID, sharedId, googleFiles);
 
     sharedDriveButton.style.visibility = "visible";
     personalDriveButton.style.visibility = "visible";
@@ -282,7 +284,7 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
     }
 
     function isGoogleNativeFile(fileName: string): boolean {
-      return allowedExt.some(ext => fileName.toLowerCase().endsWith(ext));
+      return allowedExt.some((ext) => fileName.toLowerCase().endsWith(ext));
     }
 
     function compareFiles(localFile: any, driveFile: any): boolean {
@@ -291,10 +293,17 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
       const namesMatch = localName === driveName;
 
       // Compare only by name if file is native to google, otherwise use hash, size, and name
-      if (isGoogleNativeFile(localFile.name) || isGoogleNativeFile(driveFile.name)) {
+      if (
+        isGoogleNativeFile(localFile.name) ||
+        isGoogleNativeFile(driveFile.name)
+      ) {
         return namesMatch;
       } else {
-        return (namesMatch && localFile.size === driveFile.size) || (localFile.size === driveFile.size && localFile.hash === driveFile.hash);
+        return (
+          (namesMatch && localFile.size === driveFile.size) ||
+          (localFile.size === driveFile.size &&
+            localFile.hash === driveFile.hash)
+        );
       }
     }
 
@@ -312,8 +321,8 @@ export const onCompareButtonClick = async (e: MouseEvent) => {
     localOnlyFiles = [];
     localOnlyFiles.push(...onlyLocal);
 
-    const common = localFiles.filter(localFile =>
-      googleFiles.some(driveFile => compareFiles(localFile, driveFile))
+    const common = localFiles.filter((localFile) =>
+      googleFiles.some((driveFile) => compareFiles(localFile, driveFile)),
     );
 
     // Display results

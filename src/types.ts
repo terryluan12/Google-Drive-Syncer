@@ -19,7 +19,15 @@ export type DirectoryINode = BaseINode & {
 
 export type INode = FileINode;
 
-export function INode(id: string, name: string, size: number, fileType: string, hash: string, parentId: string, fileContent?: File): INode {
+export function INode(
+  id: string,
+  name: string,
+  size: number,
+  fileType: string,
+  hash: string,
+  parentId: string,
+  fileContent?: File,
+): INode {
   return {
     id: id,
     name: name,

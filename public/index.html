@@ -1,107 +1,148 @@
 <!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OMCI Drive Syncer</title>
+    <script async defer type="module" src="dist/index.js"></script>
+    <script async defer type="module" src="dist/loadScripts.js"></script>
+    <script
+      defer
+      src="https://unpkg.com/@googleworkspace/drive-picker-element@0/dist/index.iife.min.js"
+    ></script>
+    <link rel="icon" href="favicon.ico" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OMCI Drive Syncer</title>
-  <script async defer type="module" src="dist/index.js"></script>
-  <script async defer type="module" src="dist/loadScripts.js"></script>
-  <script defer src="https://unpkg.com/@googleworkspace/drive-picker-element@0/dist/index.iife.min.js"></script>
-  <link rel="icon" href="favicon.ico" />
-  <link rel="stylesheet" href="styles.css" />
-</head>
+  <body>
+    <div class="container">
+      <h1>OMCI Drive Syncer</h1>
 
-<body>
-  <div class="container">
-    <h1>OMCI Drive Syncer</h1>
-
-    <div class="section">
-      <h3>
-        <svg class="icon" viewBox="0 0 24 24">
-          <path
-            d="M20 6h-2l-2-2H8L6 6H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-5 3c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm4 8H5v-2.03c0-.05.01-.09.03-.14.06-.27.14-.53.25-.76.23-.48.31-.98.31-1.09 0 0 .79-2.42 2.42-2.42s2.42 2.42 2.42 2.42h.56s.79-2.42 2.42-2.42S16.5 14.5 16.5 14.5c.17-.17.35-.42.93-.42s.93.42.93.42L19 17z" />
-        </svg>
-        Local Folder Selection
-      </h3>
-      <div id="localProgress" style="display: none">
-        <div class="progress-bar">
-          <div class="progress-text" id="localText">UPLOADING <span id="uploadNameLocal"></span></div>
-          <div class="progress-fill" id="localProgressFill" style="width: 0%"></div>
+      <div class="section">
+        <h3>
+          <svg class="icon" viewBox="0 0 24 24">
+            <path
+              d="M20 6h-2l-2-2H8L6 6H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-5 3c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm4 8H5v-2.03c0-.05.01-.09.03-.14.06-.27.14-.53.25-.76.23-.48.31-.98.31-1.09 0 0 .79-2.42 2.42-2.42s2.42 2.42 2.42 2.42h.56s.79-2.42 2.42-2.42S16.5 14.5 16.5 14.5c.17-.17.35-.42.93-.42s.93.42.93.42L19 17z"
+            />
+          </svg>
+          Local Folder Selection
+        </h3>
+        <div id="localProgress" style="display: none">
+          <div class="progress-bar">
+            <div class="progress-text" id="localText">
+              UPLOADING <span id="uploadNameLocal"></span>
+            </div>
+            <div
+              class="progress-fill"
+              id="localProgressFill"
+              style="width: 0%"
+            ></div>
+          </div>
+          <div class="cancel">
+            <button id="cancelButtonLocal">Cancel</button>
+          </div>
         </div>
-        <div class="cancel"><button id="cancelButtonLocal">Cancel</button></div>
+        <input
+          type="file"
+          id="localPicker"
+          webkitdirectory
+          directory
+          multiple
+        />
+        <div id="localStatus" class="status" style="display: none"></div>
+        <div id="localFiles" class="file-list" style="display: none"></div>
       </div>
-      <input type="file" id="localPicker" webkitdirectory directory multiple />
-      <div id="localStatus" class="status" style="display: none"></div>
-      <div id="localFiles" class="file-list" style="display: none"></div>
-    </div>
 
-    <div class="section">
-      <h3>
-        <svg class="icon" viewBox="0 0 24 24">
-          <path
-            d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" />
-        </svg>
-        Google Drive Selection
-      </h3>
-      <div id="pickerProgress" style="display: none">
-        <div class="progress-bar">
-          <div class="progress-text" id="uploadProgressText">UPLOADING <span id="uploadNameDrive"></span></div>
-          <div class="progress-fill" id="pickerProgressFill" style="width: 0%"></div>
-        </div>
-        <div class="cancel"><button id="cancelButtonDrive">Cancel</button></div>
-      </div>
-
-
-      <button id="sharedDriveButton">Select Shared Drive Folder</button>
-      <button id="personalDriveButton">Select Personal Drive Folder</button>
-      <div id="driveStatus" class="status" style="display: none"></div>
-      <div id="driveFiles" class="file-list" style="display: none"></div>
-    </div>
-  </div>
-
-  <div class="container">
-    <h1>Comparison & Sync</h1>
-    <div class="section">
-      <button id="compareButton" disabled title="Choose a Local and Drive folder to compare">Compare Files</button>
-      <button id="syncButton" disabled style="display: none">
-        Start Sync
-      </button>
-      <div class="progress-bar" id="progressBar" style="display: none">
-        <div class="progress-text" id="syncProgressText">SYNCING <span id="progressName"></span>
-        </div>
-        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
-      </div>
-      <div id="comparisonResults" class="comparison-results" style="display: none;">
-        <h4>Comparison Results</h4>
-
-        <div class="comparison-category">
-          <h4 style="color: #28a745;">✅ Files in both locations (<span id="common-count">0</span>)</h4>
-          <div id="common-files-list" class="file-list"></div>
+      <div class="section">
+        <h3>
+          <svg class="icon" viewBox="0 0 24 24">
+            <path
+              d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"
+            />
+          </svg>
+          Google Drive Selection
+        </h3>
+        <div id="pickerProgress" style="display: none">
+          <div class="progress-bar">
+            <div class="progress-text" id="uploadProgressText">
+              UPLOADING <span id="uploadNameDrive"></span>
+            </div>
+            <div
+              class="progress-fill"
+              id="pickerProgressFill"
+              style="width: 0%"
+            ></div>
+          </div>
+          <div class="cancel">
+            <button id="cancelButtonDrive">Cancel</button>
+          </div>
         </div>
 
-        <div class="comparison-category">
-          <h4 style="color: #ffc107;">📁 Only in local folder (<span id="local-count">0</span>)</h4>
-          <div id="local-files-list" class="file-list"></div>
-        </div>
-
-        <div class="comparison-category">
-          <h4 style="color: #17a2b8;">☁️ Only in Google Drive (<span id="drive-count">0</span>)</h4>
-          <div id="drive-files-list" class="file-list"></div>
-        </div>
+        <button id="sharedDriveButton">Select Shared Drive Folder</button>
+        <button id="personalDriveButton">Select Personal Drive Folder</button>
+        <div id="driveStatus" class="status" style="display: none"></div>
+        <div id="driveFiles" class="file-list" style="display: none"></div>
       </div>
     </div>
-    <div id="compareTip" class="comparison-tip">Choose a Local and Drive folder to compare</div>
-  </div>
-  </div>
-  <div id="syncModal" class="modal-overlay" style="visibility: hidden">
-    <div class=" modal-content">
-      <h2>Syncing in Progress...</h2>
-      <p id="syncText">Please wait while your files are being synchronized</p>
-      <div class="spinner"></div>
+
+    <div class="container">
+      <h1>Comparison & Sync</h1>
+      <div class="section">
+        <button
+          id="compareButton"
+          disabled
+          title="Choose a Local and Drive folder to compare"
+        >
+          Compare Files
+        </button>
+        <button id="syncButton" disabled style="display: none">
+          Start Sync
+        </button>
+        <div class="progress-bar" id="progressBar" style="display: none">
+          <div class="progress-text" id="syncProgressText">
+            SYNCING <span id="progressName"></span>
+          </div>
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        <div
+          id="comparisonResults"
+          class="comparison-results"
+          style="display: none"
+        >
+          <h4>Comparison Results</h4>
+
+          <div class="comparison-category">
+            <h4 style="color: #28a745">
+              ✅ Files in both locations (<span id="common-count">0</span>)
+            </h4>
+            <div id="common-files-list" class="file-list"></div>
+          </div>
+
+          <div class="comparison-category">
+            <h4 style="color: #ffc107">
+              📁 Only in local folder (<span id="local-count">0</span>)
+            </h4>
+            <div id="local-files-list" class="file-list"></div>
+          </div>
+
+          <div class="comparison-category">
+            <h4 style="color: #17a2b8">
+              ☁️ Only in Google Drive (<span id="drive-count">0</span>)
+            </h4>
+            <div id="drive-files-list" class="file-list"></div>
+          </div>
+        </div>
+      </div>
+      <div id="compareTip" class="comparison-tip">
+        Choose a Local and Drive folder to compare
+      </div>
     </div>
-</body>
-</div>
-
-
+    <div id="syncModal" class="modal-overlay" style="visibility: hidden">
+      <div class="modal-content">
+        <h2>Syncing in Progress...</h2>
+        <p id="syncText">Please wait while your files are being synchronized</p>
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </body>
 </html>
